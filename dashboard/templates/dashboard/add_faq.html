@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-4">
+
+    <h2>➕ Add FAQ</h2>
+
+    <div class="card shadow p-4">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Question</label>
+                <input type="text" name="question" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Answer</label>
+                <textarea name="answer" class="form-control" rows="5"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Order</label>
+                <input type="number" name="order" class="form-control" value="0">
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="is_active" class="form-check-input" checked>
+                <label class="form-check-label">Active</label>
+            </div>
+
+            <button class="btn btn-success">Save</button>
+            <a href="{% url 'faq_list' %}" class="btn btn-secondary">Cancel</a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

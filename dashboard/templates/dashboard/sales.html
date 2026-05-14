@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-4">
+
+    <h2>💰 Sales Dashboard</h2>
+
+    <div class="row mt-3">
+
+        <div class="col-md-3">
+            <div class="card p-3 text-center">
+                <h5>Today Sales</h5>
+                <h3>{{ today_sales }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 text-center">
+                <h5>Yesterday Sales</h5>
+                <h3>{{ yesterday_sales }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 text-center">
+                <h5>Total Orders</h5>
+                <h3>{{ total_orders }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 text-center">
+                <h5>Pending</h5>
+                <h3>{{ pending_orders }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

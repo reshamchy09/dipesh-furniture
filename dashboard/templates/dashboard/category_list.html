@@ -1,0 +1,400 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}📂 Categories{% endblock %}
+
+{% block extra_css %}
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .page-header-left .page-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 4px;
+    }
+
+    .page-header-left h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, var(--accent), #34d399);
+        color: #0d0f14;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.2s;
+        font-family: 'Sora', sans-serif;
+    }
+
+    .btn-add:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+        color: #0d0f14;
+    }
+
+    /* Search / filter bar */
+    .table-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        animation: fadeUp 0.4s 0.08s ease both;
+    }
+
+    .search-wrap {
+        position: relative;
+        flex: 1;
+        max-width: 320px;
+    }
+
+    .search-wrap .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        color: var(--muted);
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 9px 12px 9px 36px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 13px;
+        font-family: 'Sora', sans-serif;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .count-badge {
+        padding: 6px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        white-space: nowrap;
+    }
+
+    .count-badge span { color: var(--accent); font-weight: 700; }
+
+    /* Table panel */
+    .table-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        animation: fadeUp 0.4s 0.12s ease both;
+    }
+
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .styled-table thead tr {
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .styled-table thead th {
+        padding: 13px 18px;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        font-weight: 400;
+        white-space: nowrap;
+    }
+
+    .styled-table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s;
+    }
+
+    .styled-table tbody tr:last-child { border-bottom: none; }
+
+    .styled-table tbody tr:hover { background: var(--surface2); }
+
+    .styled-table tbody td {
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    /* Row number */
+    .row-num {
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+        width: 40px;
+    }
+
+    /* Category image */
+    .cat-img {
+        width: 52px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        display: block;
+    }
+
+    .no-img {
+        width: 52px;
+        height: 44px;
+        background: var(--surface2);
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: var(--muted);
+    }
+
+    /* Name cell */
+    .cat-name {
+        font-weight: 600;
+        color: #fff;
+    }
+
+    /* Slug pill */
+    .slug-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        background: rgba(129,140,248,0.1);
+        border: 1px solid rgba(129,140,248,0.2);
+        border-radius: 20px;
+        font-size: 12px;
+        color: var(--accent2);
+        font-family: 'Space Mono', monospace;
+    }
+
+    /* Description */
+    .desc-text {
+        color: var(--muted);
+        font-size: 13px;
+        max-width: 260px;
+    }
+
+    /* Action buttons */
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-edit, .btn-delete {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 14px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-family: 'Sora', sans-serif;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn-edit {
+        background: rgba(129,140,248,0.12);
+        border: 1px solid rgba(129,140,248,0.25);
+        color: var(--accent2);
+    }
+
+    .btn-edit:hover {
+        background: rgba(129,140,248,0.22);
+        color: var(--accent2);
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .btn-delete:hover {
+        background: rgba(248,113,113,0.2);
+        color: #fca5a5;
+        transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; }
+
+    .empty-state h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .table-panel { overflow-x: auto; }
+        .desc-text { display: none; }
+    }
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-left">
+        <div class="page-label">Catalog</div>
+        <h2>📂 Categories</h2>
+    </div>
+    <a href="{% url 'add_category' %}" class="btn-add">
+        ＋ Add Category
+    </a>
+</div>
+
+<!-- Toolbar -->
+<div class="table-toolbar">
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+            type="text"
+            class="search-input"
+            id="categorySearch"
+            placeholder="Search categories..."
+            onkeyup="filterTable()"
+        >
+    </div>
+    <div class="count-badge">
+        Total: <span id="rowCount">{{ categories|length }}</span>
+    </div>
+</div>
+
+<!-- Table Panel -->
+<div class="table-panel">
+    <table class="styled-table" id="categoryTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in categories %}
+            <tr>
+                <td class="row-num">{{ forloop.counter }}</td>
+
+                <td>
+                    {% if cat.image %}
+                        <img src="{{ cat.image.url }}" class="cat-img" alt="{{ cat.name }}">
+                    {% else %}
+                        <div class="no-img">📷</div>
+                    {% endif %}
+                </td>
+
+                <td class="cat-name">{{ cat.name }}</td>
+
+                <td><span class="slug-pill">{{ cat.slug }}</span></td>
+
+                <td><span class="desc-text">{{ cat.description|truncatechars:55 }}</span></td>
+
+                <td>
+                    <div class="action-group">
+                        <a href="{% url 'edit_category' cat.id %}" class="btn-edit">
+                            ✏️ Edit
+                        </a>
+                        <a href="{% url 'delete_category' cat.id %}"
+                           class="btn-delete"
+                           onclick="return confirm('Delete this category?')">
+                            🗑 Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state">
+                        <div class="empty-icon">📂</div>
+                        <h4>No Categories Yet</h4>
+                        <p>Get started by adding your first category.</p>
+                        <a href="{% url 'add_category' %}" class="btn-add">＋ Add Category</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    function filterTable() {
+        const input = document.getElementById('categorySearch').value.toLowerCase();
+        const rows  = document.querySelectorAll('#categoryTable tbody tr');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            const match = text.includes(input);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        document.getElementById('rowCount').textContent = visible;
+    }
+</script>
+{% endblock %}

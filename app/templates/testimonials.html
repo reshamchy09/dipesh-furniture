@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+<style>
+body {
+    background: #f5f7fb;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.avg-box {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.testimonial-card {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.testimonial-img {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #0d6efd;
+}
+
+.rating {
+    color: #ffc107;
+}
+
+/* form */
+.review-form {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    margin-top: 40px;
+}
+</style>
+
+<div class="container py-5">
+
+    <!-- TITLE -->
+    <h2 class="section-title">💬 Customer Reviews</h2>
+
+    <!-- ⭐ AVG RATING -->
+    <div class="avg-box">
+        Average Rating:
+        <strong>⭐ {{ avg_rating }}/5</strong>
+    </div>
+
+    <!-- 🎠 SWIPER -->
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+
+            {% for t in testimonials %}
+
+            <div class="swiper-slide">
+
+                <div class="testimonial-card">
+
+                    {% if t.image %}
+                        <img src="{{ t.image.url }}" class="testimonial-img">
+                    {% else %}
+                        <img src="https://via.placeholder.com/70" class="testimonial-img">
+                    {% endif %}
+
+                    <h5 class="mt-2">{{ t.name }}</h5>
+                    <small>{{ t.position }}</small>
+
+                    <div class="rating mt-2">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= t.rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <p class="mt-3">{{ t.content }}</p>
+
+                    {% if forloop.first %}
+                        <span class="badge bg-success">🔥 Featured</span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="swiper-pagination"></div>
+    </div>
+
+    <!-- 📝 REVIEW FORM -->
+    <div class="review-form mt-5">
+
+        <h4>Write a Review</h4>
+
+        <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <input type="text" name="name" class="form-control mb-2" placeholder="Your Name" required>
+
+    <input type="text" name="position" class="form-control mb-2" placeholder="Position (optional)">
+
+    <textarea name="content" class="form-control mb-2" rows="3" placeholder="Your review..." required></textarea>
+
+    <select name="rating" class="form-control mb-3" required>
+        <option value="5">⭐⭐⭐⭐⭐</option>
+        <option value="4">⭐⭐⭐⭐</option>
+        <option value="3">⭐⭐⭐</option>
+        <option value="2">⭐⭐</option>
+        <option value="1">⭐</option>
+    </select>
+
+    <!-- ✅ IMAGE UPLOAD -->
+    <input type="file" name="image" class="form-control mb-3" accept="image/*">
+
+    <button class="btn btn-primary w-100">Submit Review</button>
+</form>
+
+    </div>
+
+</div>
+
+<!-- SWIPER JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+var swiper = new Swiper(".mySwiper", {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    loop: true,
+    autoplay: {
+        delay: 3000,
+    },
+    pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+    },
+    breakpoints: {
+        768: { slidesPerView: 2 },
+        992: { slidesPerView: 3 }
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Bill Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink:       #0f0e0c;
+            --ink-soft:  #5a5751;
+            --ink-mute:  #9e9a91;
+            --accent:    #1a5c8a;
+            --accent-lt: #d0e8f7;
+            --accent-dk: #0e3d5e;
+            --cream:     #faf8f3;
+            --cream-mid: #f2efe7;
+            --rule:      #e4e0d6;
+            --red:       #b83232;
+            --green-bg:  #e8f4ec;
+            --green-fg:  #1e6b3a;
+            --white:     #ffffff;
+            --shadow:    0 2px 4px rgba(15,14,12,0.04), 0 8px 24px rgba(15,14,12,0.08), 0 32px 64px rgba(15,14,12,0.06);
+
+            /* Form panel */
+            --form-bg:   #ffffff;
+            --form-border: #dde6ed;
+            --inp-border: #c8d8e8;
+            --inp-focus:  #1a5c8a;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #dde6ed;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(26,92,138,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(15,14,12,0.06) 0%, transparent 60%);
+            min-height: 100vh;
+            padding: 40px 16px 80px;
+        }
+
+        /* ─── PAGE LAYOUT ─── */
+        .page-container {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* ─── FORM PANEL ─── */
+        .form-panel {
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: sticky;
+            top: 24px;
+            animation: fadeUp 0.35s ease both;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--accent-dk) 0%, var(--accent) 100%);
+            padding: 20px 24px;
+        }
+        .form-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: -0.3px;
+        }
+        .form-header p {
+            font-size: 11.5px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 3px;
+        }
+
+        .form-body {
+            padding: 20px 24px;
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-lt) transparent;
+        }
+
+        /* Section titles inside form */
+        .form-section-title {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin: 18px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--accent-lt);
+        }
+        .form-section-title:first-child { margin-top: 0; }
+
+        /* Grid rows */
+        .field-row {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+        .field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--ink-mute);
+        }
+        input, select, textarea {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12.5px;
+            color: var(--ink);
+            background: var(--cream);
+            border: 1.5px solid var(--inp-border);
+            border-radius: 5px;
+            padding: 7px 10px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            width: 100%;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--inp-focus);
+            box-shadow: 0 0 0 3px rgba(26,92,138,0.1);
+            background: var(--white);
+        }
+        textarea { resize: vertical; min-height: 56px; }
+        select { cursor: pointer; }
+
+        /* Payment mode */
+        .radio-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .radio-opt {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--ink-soft);
+            background: var(--cream);
+            border: 1.5px solid var(--inp-border);
+            border-radius: 5px;
+            padding: 6px 11px;
+            transition: border-color 0.15s, background 0.15s;
+            user-select: none;
+        }
+        .radio-opt input[type="radio"] { display: none; }
+        .radio-opt.selected {
+            border-color: var(--accent);
+            background: var(--accent-lt);
+            color: var(--accent-dk);
+            font-weight: 600;
+        }
+
+        /* ── ITEMS SECTION ── */
+        .items-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 52px 90px 28px;
+            gap: 6px;
+            align-items: center;
+            background: var(--cream);
+            border: 1.5px solid var(--inp-border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            animation: fadeUp 0.2s ease both;
+        }
+        .item-row input {
+            background: transparent;
+            border: none;
+            padding: 4px 0;
+            font-size: 12.5px;
+        }
+        .item-row input:focus { box-shadow: none; border-bottom: 1.5px solid var(--accent); border-radius: 0; background: transparent; }
+        .item-row .item-lbl {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--ink-mute);
+            margin-bottom: 1px;
+        }
+        .item-field { display: flex; flex-direction: column; }
+
+        .btn-remove-item {
+            width: 26px; height: 26px;
+            border: none;
+            background: #fde8e8;
+            color: var(--red);
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            line-height: 1;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .btn-remove-item:hover { background: #f9c5c5; }
+
+        .btn-add-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 9px;
+            border: 1.5px dashed var(--inp-border);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--accent);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+            margin-top: 4px;
+        }
+        .btn-add-item:hover { border-color: var(--accent); background: var(--accent-lt); }
+
+        /* ── GENERATE BTN ── */
+        .btn-generate {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent-dk), var(--accent));
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.15s, transform 0.15s;
+        }
+        .btn-generate:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn-generate:active { transform: translateY(0); }
+
+        /* ─── PREVIEW COLUMN ─── */
+        .preview-col { display: flex; flex-direction: column; gap: 14px; }
+
+        /* action bar above invoice */
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 20px;
+            border-radius: 6px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+            text-transform: uppercase;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+        .btn-print { background: var(--white); color: var(--ink); border: 1.5px solid var(--rule); }
+        .btn-download { background: var(--accent); color: var(--white); }
+
+        /* ─── INVOICE WRAP ─── */
+        .invoice-wrap {
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            animation: fadeUp 0.4s ease both;
+        }
+
+        /* ── HEADER ── */
+        .inv-header {
+            background: linear-gradient(135deg, var(--accent-dk) 0%, var(--accent) 60%, #2276aa 100%);
+            padding: 30px 40px 26px;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 18px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .inv-header::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            pointer-events: none;
+        }
+
+        .inv-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: -1px;
+            line-height: 1;
+            position: relative; z-index: 1;
+        }
+        .inv-label span { color: #7ec8f0; }
+        .inv-ids {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            position: relative; z-index: 1;
+        }
+        .id-chip {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+        }
+        .id-chip strong { color: #7ec8f0; font-weight: 600; }
+        .inv-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+
+        .hdr-qr-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            position: relative; z-index: 1;
+        }
+        .hdr-qr-block img {
+            width: 72px; height: 72px;
+            background: var(--white);
+            padding: 5px;
+            border-radius: 6px;
+            display: block;
+        }
+        .hdr-qr-label {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* ── META STRIP ── */
+        .inv-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            background: var(--cream);
+            border-bottom: 1px solid var(--rule);
+        }
+        .meta-cell {
+            padding: 13px 24px;
+            border-right: 1px solid var(--rule);
+        }
+        .meta-cell:last-child { border-right: none; }
+        .meta-lbl {
+            font-size: 9px; font-weight: 600; color: var(--ink-mute);
+            text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 4px;
+        }
+        .meta-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px; font-weight: 500; color: var(--ink);
+        }
+        .status-pill {
+            display: inline-block;
+            background: var(--green-bg); color: var(--green-fg);
+            font-size: 10px; font-weight: 700; letter-spacing: 1px;
+            text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+        }
+
+        /* ── PARTY ROW ── */
+        .inv-party {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            border-bottom: 1px solid var(--rule);
+        }
+        .party-col { padding: 22px 40px; }
+        .v-rule { background: var(--rule); }
+
+        .party-heading {
+            font-size: 9px; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--accent);
+            margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .party-heading::after { content: ''; flex: 1; height: 1px; background: var(--accent-lt); }
+
+        .party-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
+        }
+        .party-detail { font-size: 12px; color: var(--ink-soft); line-height: 1.85; }
+        .detail-row { display: flex; gap: 6px; }
+        .detail-lbl {
+            color: var(--ink-mute); min-width: 56px;
+            font-size: 10.5px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.4px; padding-top: 1px;
+        }
+        .detail-val { color: var(--ink-soft); font-size: 12px; }
+
+        /* ── ITEMS TABLE ── */
+        .inv-table-section { padding: 24px 40px 0; }
+
+        .section-heading {
+            font-size: 9px; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--accent);
+            margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--accent-lt); }
+
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table thead tr { border-bottom: 2px solid var(--ink); }
+        .items-table th {
+            font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px;
+            text-transform: uppercase; color: var(--ink-mute); padding: 0 0 10px; text-align: left;
+        }
+        .items-table th:not(:first-child) { text-align: right; }
+        .items-table tbody tr { border-bottom: 1px solid var(--rule); }
+        .items-table tbody tr:last-child { border-bottom: none; }
+        .items-table td { padding: 10px 0; font-size: 13px; color: var(--ink); vertical-align: middle; }
+        .items-table td:not(:first-child) { text-align: right; }
+
+        .row-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 20px; height: 20px;
+            background: var(--cream-mid); border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px; font-weight: 600; color: var(--ink-mute);
+            margin-right: 8px; flex-shrink: 0;
+        }
+        .td-name-inner { display: flex; align-items: center; }
+        .td-qty { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+        .td-price { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+        .td-total { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: var(--ink); }
+
+        /* ── TOTALS ── */
+        .inv-totals { padding: 14px 40px 26px; display: flex; justify-content: flex-end; }
+        .totals-box { width: 320px; }
+        .totals-row { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0; }
+        .totals-lbl { font-size: 12.5px; color: var(--ink-soft); }
+        .totals-val { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+        .totals-row.discount .totals-lbl, .totals-row.discount .totals-val { color: var(--red); }
+        .totals-divider { height: 1px; background: var(--rule); margin: 5px 0; }
+        .totals-divider.dashed { background: none; border-top: 1px dashed var(--rule); }
+        .totals-divider.bold { height: 2px; background: var(--ink); margin: 8px 0; }
+        .totals-row.taxable .totals-lbl, .totals-row.taxable .totals-val { font-weight: 700; color: var(--ink); font-size: 13px; }
+        .grand-row { padding: 10px 0 4px; }
+        .grand-lbl { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--ink); }
+        .grand-sub { font-size: 10px; font-family: 'IBM Plex Sans', sans-serif; color: var(--ink-mute); display: block; margin-top: 1px; }
+        .grand-val { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; color: var(--ink); letter-spacing: -0.5px; }
+        .tax-note { text-align: right; font-size: 10.5px; color: var(--ink-mute); margin-top: 5px; font-style: italic; }
+
+        /* ── PAYMENT ── */
+        .inv-payment {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            border-top: 1px solid var(--rule);
+            background: var(--cream);
+        }
+        .payment-col { padding: 18px 40px; }
+        .payment-col.centered {
+            display: flex; align-items: center;
+            justify-content: center; gap: 20px; flex-wrap: wrap;
+        }
+        .pay-lbl {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+            text-transform: uppercase; color: var(--ink-mute); min-width: 88px; padding-top: 1px;
+        }
+        .pay-val { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+        .payment-row-item { display: flex; gap: 8px; margin-bottom: 7px; }
+        .payment-row-item:last-child { margin-bottom: 0; }
+
+        .bill-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .bill-qr-wrap img { width: 88px; height: 88px; border-radius: 6px; padding: 5px; background: var(--white); border: 1px solid var(--rule); display: block; }
+        .bill-qr-label { font-size: 8.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+
+        /* ── FOOTER ── */
+        .inv-footer {
+            background: linear-gradient(135deg, var(--accent-dk) 0%, var(--accent) 100%);
+            padding: 15px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .footer-msg { font-size: 12px; color: rgba(255,255,255,0.5); }
+        .footer-msg strong { color: #7ec8f0; font-weight: 600; }
+        .footer-website { font-size: 11.5px; color: rgba(255,255,255,0.4); }
+        .footer-brand { font-family: 'Playfair Display', serif; font-size: 12px; color: rgba(255,255,255,0.18); letter-spacing: 0.5px; }
+
+        /* ── PLACEHOLDER STATE ── */
+        .invoice-placeholder {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 60px 40px;
+            text-align: center;
+            color: var(--ink-mute);
+        }
+        .invoice-placeholder svg { opacity: 0.2; }
+        .invoice-placeholder h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--ink); opacity: 0.25; }
+        .invoice-placeholder p { font-size: 12.5px; opacity: 0.6; }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) {
+            .page-container { grid-template-columns: 360px 1fr; }
+        }
+        @media (max-width: 860px) {
+            .page-container { grid-template-columns: 1fr; }
+            .form-panel { position: static; }
+            .form-body { max-height: none; }
+        }
+        @media (max-width: 560px) {
+            .inv-header { grid-template-columns: 1fr auto; padding: 20px; gap: 12px; }
+            .inv-label { font-size: 28px; }
+            .inv-meta { grid-template-columns: 1fr 1fr; }
+            .inv-meta .meta-cell:last-child { grid-column: span 2; border-right: none; border-top: 1px solid var(--rule); }
+            .inv-party { grid-template-columns: 1fr; }
+            .inv-party .v-rule { display: none; }
+            .party-col { padding: 16px 20px; }
+            .party-col:first-child { border-bottom: 1px solid var(--rule); }
+            .inv-table-section { padding: 16px 20px 0; }
+            .items-table th:nth-child(3), .items-table td:nth-child(3) { display: none; }
+            .inv-totals { padding: 12px 20px 20px; }
+            .totals-box { width: 100%; }
+            .inv-payment { grid-template-columns: 1fr; }
+            .inv-payment .v-rule { display: none; }
+            .payment-col { padding: 16px 20px; }
+            .inv-footer { padding: 13px 20px; flex-direction: column; align-items: flex-start; }
+            .footer-brand { display: none; }
+            .field-row.cols-3 { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* ── PRINT ── */
+        @media print {
+            @page { size: A4; margin: 8mm; }
+            html, body {
+                background: white !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .form-panel, .action-bar { display: none !important; }
+            .page-container { display: block !important; }
+            .preview-col { display: block !important; }
+            .invoice-placeholder { display: none !important; }
+            .invoice-wrap {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                animation: none !important;
+                width: 100% !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .inv-header, .inv-meta, .inv-party,
+            .inv-table-section, .inv-totals,
+            .inv-payment, .inv-footer {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .inv-header { padding: 16px 26px !important; background: var(--accent) !important; }
+            .inv-footer { padding: 10px 26px !important; background: var(--accent-dk) !important; }
+            .party-col { padding: 12px 26px !important; }
+            .inv-table-section { padding: 12px 26px 0 !important; }
+            .inv-totals { padding: 8px 26px 14px !important; }
+            .payment-col { padding: 10px 26px !important; }
+            .items-table td { padding: 7px 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- ══ FORM PANEL ══ -->
+    <div class="form-panel" id="formPanel">
+        <div class="form-header">
+            <h2>Manual Bill Entry</h2>
+            <p>Fill in details to generate a live invoice preview</p>
+        </div>
+        <div class="form-body">
+
+            <!-- SHOP INFO -->
+            <div class="form-section-title">Shop / Seller Info</div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Shop Name</label>
+                    <input type="text" id="shopName" placeholder="My Store Pvt. Ltd." oninput="render()">
+                </div>
+            </div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" id="shopEmail" placeholder="shop@email.com" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="text" id="shopPhone" placeholder="+977-..." oninput="render()">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Address</label>
+                    <input type="text" id="shopAddress" placeholder="Kathmandu, Nepal" oninput="render()">
+                </div>
+            </div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>PAN No.</label>
+                    <input type="text" id="shopPan" placeholder="123456789" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Website</label>
+                    <input type="text" id="shopWebsite" placeholder="www.mystore.com" oninput="render()">
+                </div>
+            </div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>Bank Name</label>
+                    <input type="text" id="bankName" placeholder="Nepal Bank Ltd." oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Account No.</label>
+                    <input type="text" id="bankAccount" placeholder="00100..." oninput="render()">
+                </div>
+            </div>
+
+            <!-- BILL TO -->
+            <div class="form-section-title">Bill To (Customer)</div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>First Name</label>
+                    <input type="text" id="custFirst" placeholder="Ram" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Last Name</label>
+                    <input type="text" id="custLast" placeholder="Sharma" oninput="render()">
+                </div>
+            </div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" id="custEmail" placeholder="customer@email.com" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="text" id="custPhone" placeholder="+977-..." oninput="render()">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Address</label>
+                    <textarea id="custAddress" placeholder="Thamel, Kathmandu" rows="2" oninput="render()"></textarea>
+                </div>
+            </div>
+
+            <!-- INVOICE META -->
+            <div class="form-section-title">Invoice Details</div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>Invoice No.</label>
+                    <input type="text" id="invNumber" placeholder="INV-0001" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Date</label>
+                    <input type="datetime-local" id="invDate" oninput="render()">
+                </div>
+            </div>
+            <div class="field-row cols-2">
+                <div class="field">
+                    <label>Status</label>
+                    <select id="invStatus" onchange="render()">
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Payment Mode</label>
+                    <select id="payMode" onchange="render()">
+                        <option>Cash</option>
+                        <option>Bank Transfer</option>
+                        <option>Card</option>
+                        <option>eSewa</option>
+                        <option>Khalti</option>
+                        <option>Cash / Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ITEMS -->
+            <div class="form-section-title">Items</div>
+            <div class="items-list" id="itemsList"></div>
+            <button class="btn-add-item" onclick="addItem()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Item
+            </button>
+
+            <!-- CHARGES -->
+            <div class="form-section-title">Charges & Taxes</div>
+            <div class="field-row cols-3">
+                <div class="field">
+                    <label>Discount (Rs.)</label>
+                    <input type="number" id="discount" value="0" min="0" placeholder="0" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>VAT %</label>
+                    <input type="number" id="vatPct" value="13" min="0" max="100" placeholder="13" oninput="render()">
+                </div>
+                <div class="field">
+                    <label>Delivery (Rs.)</label>
+                    <input type="number" id="delivery" value="0" min="0" placeholder="0" oninput="render()">
+                </div>
+            </div>
+
+            <button class="btn-generate" onclick="render()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Generate Invoice
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ PREVIEW COLUMN ══ -->
+    <div class="preview-col">
+        <div class="action-bar" id="actionBar">
+            <button class="btn btn-print" onclick="window.print()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print
+            </button>
+            <button class="btn btn-download" onclick="downloadImage()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download
+            </button>
+        </div>
+
+        <!-- Invoice preview renders here -->
+        <div id="invoiceOutput">
+            <div class="invoice-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                <h3>Invoice Preview</h3>
+                <p>Start filling in the form on the left<br>to see a live invoice preview here.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// ── STATE ──
+let items = [];
+let itemCounter = 0;
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', () => {
+    // set default date to now
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('invDate').value =
+        `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    document.getElementById('invNumber').value = 'INV-' + String(Math.floor(1000 + Math.random() * 9000));
+
+    // add 2 default items
+    addItem('Product 1', 1, 500);
+    addItem('Product 2', 2, 250);
+    render();
+});
+
+function addItem(name = '', qty = 1, price = 0) {
+    itemCounter++;
+    const id = itemCounter;
+    items.push({ id, name, qty, price });
+    renderItemsList();
+    render();
+}
+
+function removeItem(id) {
+    items = items.filter(i => i.id !== id);
+    renderItemsList();
+    render();
+}
+
+function updateItem(id, field, val) {
+    const item = items.find(i => i.id === id);
+    if (item) {
+        item[field] = field === 'name' ? val : parseFloat(val) || 0;
+        render();
+    }
+}
+
+function renderItemsList() {
+    const list = document.getElementById('itemsList');
+    list.innerHTML = '';
+    items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+            <div class="item-field">
+                <div class="item-lbl">Product Name</div>
+                <input type="text" value="${escHtml(item.name)}" placeholder="Item name"
+                    oninput="updateItem(${item.id}, 'name', this.value)">
+            </div>
+            <div class="item-field">
+                <div class="item-lbl">Qty</div>
+                <input type="number" value="${item.qty}" min="1" placeholder="1"
+                    oninput="updateItem(${item.id}, 'qty', this.value)" style="text-align:center">
+            </div>
+            <div class="item-field">
+                <div class="item-lbl">Unit Price</div>
+                <input type="number" value="${item.price}" min="0" placeholder="0.00"
+                    oninput="updateItem(${item.id}, 'price', this.value)" style="text-align:right">
+            </div>
+            <button class="btn-remove-item" onclick="removeItem(${item.id})" title="Remove">×</button>
+        `;
+        list.appendChild(row);
+    });
+}
+
+// ── CALC ──
+function calcTotals() {
+    const subtotal  = items.reduce((s, i) => s + (i.qty * i.price), 0);
+    const discount  = parseFloat(document.getElementById('discount').value) || 0;
+    const vatPct    = parseFloat(document.getElementById('vatPct').value) || 0;
+    const delivery  = parseFloat(document.getElementById('delivery').value) || 0;
+    const taxable   = Math.max(subtotal - discount, 0);
+    const vatAmt    = taxable * (vatPct / 100);
+    const grand     = taxable + vatAmt + delivery;
+    return { subtotal, discount, vatPct, delivery, taxable, vatAmt, grand };
+}
+
+// ── FORMAT ──
+function fmt(n) { return 'Rs. ' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDT(v) {
+    if (!v) return new Date().toLocaleString('en-CA', { hour12: false }).replace(',', '');
+    const d = new Date(v);
+    return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+// ── RENDER ──
+function render() {
+    const shopName    = document.getElementById('shopName').value    || '—';
+    const shopEmail   = document.getElementById('shopEmail').value   || '—';
+    const shopPhone   = document.getElementById('shopPhone').value   || '—';
+    const shopAddress = document.getElementById('shopAddress').value || '—';
+    const shopPan     = document.getElementById('shopPan').value     || '—';
+    const shopWeb     = document.getElementById('shopWebsite').value || 'www.yourshop.com';
+    const bankName    = document.getElementById('bankName').value    || '—';
+    const bankAcc     = document.getElementById('bankAccount').value || '—';
+
+    const custFirst   = document.getElementById('custFirst').value   || '';
+    const custLast    = document.getElementById('custLast').value    || '';
+    const custEmail   = document.getElementById('custEmail').value   || '—';
+    const custPhone   = document.getElementById('custPhone').value   || '—';
+    const custAddress = document.getElementById('custAddress').value || '—';
+    const custName    = (custFirst + ' ' + custLast).trim() || 'Customer';
+
+    const invNum      = document.getElementById('invNumber').value   || 'INV-0001';
+    const invDate     = document.getElementById('invDate').value;
+    const invStatus   = document.getElementById('invStatus').value;
+    const payMode     = document.getElementById('payMode').value;
+
+    const { subtotal, discount, vatPct, delivery, taxable, vatAmt, grand } = calcTotals();
+
+    const itemRows = items.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;padding:18px 0;color:var(--ink-mute);font-size:12px;">No items added</td></tr>`
+        : items.map((item, idx) => `
+            <tr>
+                <td class="td-name">
+                    <div class="td-name-inner">
+                        <span class="row-num">${idx + 1}</span>
+                        ${escHtml(item.name || '—')}
+                    </div>
+                </td>
+                <td class="td-qty">${item.qty}</td>
+                <td class="td-price">${fmt(item.price)}</td>
+                <td class="td-total">${fmt(item.qty * item.price)}</td>
+            </tr>`).join('');
+
+    const now = new Date();
+    const issueDate = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+    document.getElementById('invoiceOutput').innerHTML = `
+    <div class="invoice-wrap" id="invoiceWrap">
+
+        <!-- HEADER -->
+        <div class="inv-header">
+            <div>
+                <div class="inv-label">In<span>voice</span></div>
+                <div class="inv-ids">
+                    <span class="id-chip">No. <strong>${escHtml(invNum)}</strong></span>
+                    <span class="inv-sep"></span>
+                    <span class="id-chip">Manual Bill</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- META STRIP -->
+        <div class="inv-meta">
+            <div class="meta-cell">
+                <div class="meta-lbl">Sale Date</div>
+                <div class="meta-val">${fmtDT(invDate)}</div>
+            </div>
+            <div class="meta-cell">
+                <div class="meta-lbl">Issue Date</div>
+                <div class="meta-val">${issueDate}</div>
+            </div>
+            <div class="meta-cell">
+                <div class="meta-lbl">Status</div>
+                <div class="meta-val"><span class="status-pill">${escHtml(invStatus)}</span></div>
+            </div>
+        </div>
+
+        <!-- PARTY ROW -->
+        <div class="inv-party">
+            <div class="party-col">
+                <div class="party-heading">From</div>
+                <div class="party-name">${escHtml(shopName)}</div>
+                <div class="party-detail">
+                    <div class="detail-row"><span class="detail-lbl">Address</span><span class="detail-val">${escHtml(shopAddress)}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Email</span><span class="detail-val">${escHtml(shopEmail)}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Phone</span><span class="detail-val">${escHtml(shopPhone)}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">PAN</span><span class="detail-val">${escHtml(shopPan)}</span></div>
+                </div>
+            </div>
+            <div class="v-rule"></div>
+            <div class="party-col">
+                <div class="party-heading">Bill To</div>
+                <div class="party-name">${escHtml(custName)}</div>
+                <div class="party-detail">
+                    <div class="detail-row"><span class="detail-lbl">Email</span><span class="detail-val">${escHtml(custEmail)}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Phone</span><span class="detail-val">${escHtml(custPhone)}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Address</span><span class="detail-val">${escHtml(custAddress)}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ITEMS TABLE -->
+        <div class="inv-table-section">
+            <div class="section-heading">Order Items</div>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th style="width:46%">Product</th>
+                        <th style="width:10%">Qty</th>
+                        <th style="width:22%">Unit Price</th>
+                        <th style="width:22%">Total</th>
+                    </tr>
+                </thead>
+                <tbody>${itemRows}</tbody>
+            </table>
+        </div>
+
+        <!-- TOTALS -->
+        <div class="inv-totals">
+            <div class="totals-box">
+                <div class="totals-row">
+                    <span class="totals-lbl">Subtotal</span>
+                    <span class="totals-val">${fmt(subtotal)}</span>
+                </div>
+                <div class="totals-row discount">
+                    <span class="totals-lbl">Discount</span>
+                    <span class="totals-val">− ${fmt(discount)}</span>
+                </div>
+                <div class="totals-divider dashed"></div>
+                <div class="totals-row taxable">
+                    <span class="totals-lbl">Taxable Amount</span>
+                    <span class="totals-val">${fmt(taxable)}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="totals-lbl">VAT (${vatPct}%)</span>
+                    <span class="totals-val">${fmt(vatAmt)}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="totals-lbl">Delivery Charge</span>
+                    <span class="totals-val">${fmt(delivery)}</span>
+                </div>
+                <div class="totals-divider bold"></div>
+                <div class="totals-row grand-row" style="justify-content:space-between;align-items:flex-end;">
+                    <div class="grand-lbl">
+                        Grand Total
+                        <span class="grand-sub">VAT inclusive</span>
+                    </div>
+                    <div class="grand-val">${fmt(grand)}</div>
+                </div>
+                <div class="tax-note">Tax included: ${fmt(vatAmt)}</div>
+            </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="inv-payment">
+            <div class="payment-col">
+                <div class="party-heading">Payment Info</div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">Mode</span>
+                    <span class="pay-val">${escHtml(payMode)}</span>
+                </div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">Bank</span>
+                    <span class="pay-val">${escHtml(bankName)}</span>
+                </div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">Account No.</span>
+                    <span class="pay-val">${escHtml(bankAcc)}</span>
+                </div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">PAN No.</span>
+                    <span class="pay-val">${escHtml(shopPan)}</span>
+                </div>
+            </div>
+            <div class="v-rule"></div>
+            <div class="payment-col centered">
+                <span style="font-size:12px;color:var(--ink-mute);">No QR available</span>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="inv-footer">
+            <div class="footer-msg">Thank you for shopping with <strong>${escHtml(shopName)}</strong> ❤️</div>
+            <div class="footer-website">${escHtml(shopWeb)}</div>
+            <div class="footer-brand">${escHtml(shopName)}</div>
+        </div>
+
+    </div>
+    `;
+}
+
+// ── DOWNLOAD ──
+async function downloadImage() {
+    const wrap = document.getElementById('invoiceWrap');
+    if (!wrap) { alert('Generate an invoice first.'); return; }
+    const btn = document.querySelector('.btn-download');
+    const bar = document.getElementById('actionBar');
+    btn.textContent = 'Generating…';
+    btn.disabled = true;
+    bar.style.visibility = 'hidden';
+    try {
+        const canvas = await html2canvas(wrap, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+        const link = document.createElement('a');
+        link.download = `invoice-${document.getElementById('invNumber').value || 'manual'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    } catch(e) {
+        alert('Download failed. Try Print instead.');
+    } finally {
+        bar.style.visibility = 'visible';
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download`;
+        btn.disabled = false;
+    }
+}
+</script>
+</body>
+</html>

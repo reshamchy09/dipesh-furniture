@@ -1,0 +1,120 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Hero Slides{% endblock %}
+
+{% block extra_css %}
+<style>
+.ptable { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ptable th {
+    padding: 10px 14px; font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); font-weight: 700;
+    border-bottom: 1px solid var(--border); text-align: left;
+    font-family: 'Space Mono', monospace;
+}
+.ptable td {
+    padding: 11px 14px; font-size: 13px;
+    border-bottom: 1px solid var(--border); vertical-align: middle;
+}
+.ptable tbody tr:last-child td { border-bottom: none; }
+.ptable tbody tr:hover { background: var(--surface2); }
+
+.slide-thumb {
+    width: 72px; height: 46px; object-fit: cover;
+    border-radius: 6px; border: 1px solid var(--border); display: block;
+}
+.thumb-empty {
+    width: 72px; height: 46px; border-radius: 6px;
+    border: 1px dashed var(--border); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 18px; color: var(--muted);
+}
+.pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+}
+.pill-green { background: rgba(110,231,183,0.12); color: var(--accent); border: 1px solid rgba(110,231,183,0.2); }
+.pill-red   { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+
+.act-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); text-decoration: none; transition: background .15s; white-space: nowrap;
+}
+.act-btn:hover { background: #222638; color: #fff; }
+.act-btn.danger  { color: #f87171; border-color: rgba(248,113,113,0.2); background: rgba(248,113,113,0.06); }
+.act-btn.danger:hover { background: rgba(248,113,113,0.15); }
+.act-btn.toggle  { color: var(--accent2); border-color: rgba(129,140,248,0.2); background: rgba(129,140,248,0.08); }
+.act-btn.toggle:hover { background: rgba(129,140,248,0.15); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(110,231,183,.15),rgba(129,140,248,.15));border:1px solid rgba(110,231,183,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">🖼</div>
+        <span style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff">Hero Slides</span>
+    </div>
+    <a href="{% url 'add_hero_slide' %}" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;background:linear-gradient(135deg,rgba(110,231,183,.15),rgba(129,140,248,.1));color:var(--accent);border:1px solid rgba(110,231,183,.25);text-decoration:none;font-family:'Sora',sans-serif">
+        + Add Slide
+    </a>
+</div>
+
+<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+    <table class="ptable">
+        <thead>
+            <tr>
+                <th style="width:38px">#</th>
+                <th style="width:92px">Image</th>
+                <th>Title</th>
+                <th>Subtitle</th>
+                <th style="width:62px">Order</th>
+                <th style="width:96px">Status</th>
+                <th style="width:160px">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slide in slides %}
+            <tr>
+                <td style="color:var(--muted);font-size:12px;font-family:'Space Mono',monospace">{{ forloop.counter }}</td>
+                <td>
+                    {% if slide.image %}
+                        <img class="slide-thumb" src="{{ slide.image.url }}" alt="{{ slide.title }}">
+                    {% else %}
+                        <div class="thumb-empty">🖼</div>
+                    {% endif %}
+                </td>
+                <td style="font-weight:600;color:#fff">{{ slide.title }}</td>
+                <td style="color:var(--muted);font-size:12px">{{ slide.subtitle }}</td>
+                <td style="color:var(--muted);font-family:'Space Mono',monospace">{{ slide.order }}</td>
+                <td>
+                    {% if slide.is_active %}
+                        <span class="pill pill-green">● Active</span>
+                    {% else %}
+                        <span class="pill pill-red">● Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap">
+                        <a href="{% url 'edit_hero_slide' slide.id %}" class="act-btn">✏️ Edit</a>
+                        <a href="{% url 'toggle_hero_slide' slide.id %}" class="act-btn toggle">
+                            {% if slide.is_active %}⏸{% else %}▶{% endif %}
+                        </a>
+                        <a href="{% url 'delete_hero_slide' slide.id %}"
+                           class="act-btn danger"
+                           onclick="return confirm('Delete this slide?')">🗑</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align:center;padding:36px;color:var(--muted);font-size:13px">
+                    No slides found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

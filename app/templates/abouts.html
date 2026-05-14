@@ -1,0 +1,534 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Luxury Furniture{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="about-hero position-relative text-white d-flex align-items-center">
+
+    <div class="overlay"></div>
+
+    <div class="container position-relative z-2 py-5">
+
+        <div class="row align-items-center min-vh-100">
+
+            <!-- LEFT CONTENT -->
+            <div class="col-lg-6">
+
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3 fs-6">
+                    Premium Luxury Furniture
+                </span>
+
+                <h1 class="display-3 fw-bold mb-4">
+                    Crafting Timeless Luxury For Modern Living
+                </h1>
+
+                <p class="lead text-light mb-4">
+                    Discover handcrafted luxury furniture designed with elegance,
+                    comfort, and premium quality materials for modern lifestyles.
+                </p>
+
+                <div class="d-flex gap-3 flex-wrap">
+
+                    <a href="{% url 'product_list' %}" class="btn btn-warning btn-lg px-4 py-3">
+                        Explore Collection
+                    </a>
+
+                    <a href="{% url 'contact' %}" class="btn btn-outline-light btn-lg px-4 py-3">
+                        Contact Us
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT IMAGE -->
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+
+                <img src="{% static 'images/hero.jpg' %}"
+                     alt="Luxury Furniture"
+                     class="img-fluid hero-image">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- BRAND STORY -->
+<section class="py-5 bg-light">
+    <div class="container py-5">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+                <img src="{% static 'images/about.jpg' %}"
+                     class="img-fluid rounded-4 shadow-lg about-img"
+                     alt="Brand Story">
+            </div>
+
+            <div class="col-lg-6">
+
+                <span class="text-warning fw-bold text-uppercase">
+                    Our Story
+                </span>
+
+                <h2 class="fw-bold display-5 mt-3 mb-4">
+                    Luxury Furniture With Passion & Perfection
+                </h2>
+
+                <p class="text-muted fs-5">
+                    We started our journey with one mission —
+                    creating premium furniture that transforms houses
+                    into elegant luxury homes.
+                </p>
+
+                <p class="text-muted">
+                    Every piece is carefully crafted using premium materials,
+                    modern design principles, and exceptional craftsmanship
+                    to deliver timeless beauty and comfort.
+                </p>
+
+                <div class="row mt-4">
+
+                    <div class="col-6">
+                        <div class="stats-box">
+                            <h3 class="fw-bold text-warning">10+</h3>
+                            <p>Years Experience</p>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="stats-box">
+                            <h3 class="fw-bold text-warning">50K+</h3>
+                            <p>Happy Customers</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- FOUNDER SECTION -->
+<section class="py-5 founder-section text-white">
+
+    <div class="container py-5">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-5">
+
+                <img src="{% static 'images/founder.jpg' %}"
+                     class="img-fluid rounded-4 shadow founder-img"
+                     alt="Founder">
+
+            </div>
+
+            <div class="col-lg-7">
+
+                <span class="text-warning fw-bold text-uppercase">
+                    Founder Message
+                </span>
+
+                <h2 class="display-5 fw-bold mt-3 mb-4">
+                    Designed To Inspire Luxury Living
+                </h2>
+
+                <p class="fs-5 text-light">
+                    “Every furniture piece we create reflects elegance,
+                    comfort, and timeless luxury. Our goal is to bring
+                    premium interior experiences into every home.”
+                </p>
+
+                <h5 class="mt-4 text-warning">
+                    — Dipesh Kumar Chaudhary
+                </h5>
+
+                <p class="text-light opacity-75">
+                    Founder & Creative Director
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CRAFTSMANSHIP -->
+<section class="py-5 bg-light">
+
+    <div class="container py-5">
+
+        <div class="text-center mb-5">
+
+            <span class="text-warning fw-bold text-uppercase">
+                Craftsmanship
+            </span>
+
+            <h2 class="display-5 fw-bold mt-3">
+                Handmade With Precision & Care
+            </h2>
+
+            <p class="text-muted">
+                Every detail matters in creating luxurious furniture.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- CARD 1 -->
+            <div class="col-md-4">
+
+                <div class="card border-0 shadow-lg rounded-4 h-100 craft-card">
+
+                    <div class="overflow-hidden rounded-top-4">
+                        <img src="{% static 'images/craft1.jpg' %}"
+                             class="card-img-top"
+                             alt="Wood Selection">
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold">
+                            Premium Wood
+                        </h4>
+
+                        <p class="text-muted">
+                            Carefully selected hardwood for durability and beauty.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CARD 2 -->
+            <div class="col-md-4">
+
+                <div class="card border-0 shadow-lg rounded-4 h-100 craft-card">
+
+                    <div class="overflow-hidden rounded-top-4">
+                        <img src="{% static 'images/craft2.jpg' %}"
+                             class="card-img-top"
+                             alt="Hand Crafting">
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold">
+                            Handcrafted Design
+                        </h4>
+
+                        <p class="text-muted">
+                            Expert craftsmen create every piece with precision.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CARD 3 -->
+            <div class="col-md-4">
+
+                <div class="card border-0 shadow-lg rounded-4 h-100 craft-card">
+
+                    <div class="overflow-hidden rounded-top-4">
+                        <img src="{% static 'images/craft3.jpg' %}"
+                             class="card-img-top"
+                             alt="Luxury Finish">
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold">
+                            Luxury Finish
+                        </h4>
+
+                        <p class="text-muted">
+                            Elegant finishing touches for a premium experience.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="why-section py-5 text-white">
+
+    <div class="container py-5">
+
+        <div class="text-center mb-5">
+
+            <span class="text-warning fw-bold text-uppercase">
+                Why Choose Us
+            </span>
+
+            <h2 class="display-5 fw-bold mt-3">
+                Luxury Beyond Expectations
+            </h2>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-3">
+
+                <div class="feature-box h-100">
+
+                    <i class="fas fa-couch fa-3x text-warning mb-4"></i>
+
+                    <h5 class="fw-bold">
+                        Premium Quality
+                    </h5>
+
+                    <p>
+                        Luxury materials with long-lasting durability.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="feature-box h-100">
+
+                    <i class="fas fa-shipping-fast fa-3x text-warning mb-4"></i>
+
+                    <h5 class="fw-bold">
+                        Fast Delivery
+                    </h5>
+
+                    <p>
+                        Safe and secure delivery for all products.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="feature-box h-100">
+
+                    <i class="fas fa-medal fa-3x text-warning mb-4"></i>
+
+                    <h5 class="fw-bold">
+                        Trusted Brand
+                    </h5>
+
+                    <p>
+                        Thousands of satisfied luxury customers.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="feature-box h-100">
+
+                    <i class="fas fa-headset fa-3x text-warning mb-4"></i>
+
+                    <h5 class="fw-bold">
+                        24/7 Support
+                    </h5>
+
+                    <p>
+                        Friendly support for all customer needs.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section text-white text-center py-5 position-relative">
+
+    <div class="overlay"></div>
+
+    <div class="container position-relative z-2 py-5">
+
+        <h2 class="display-4 fw-bold mb-4">
+            Bring Luxury Into Your Home Today
+        </h2>
+
+        <p class="lead mb-4">
+            Explore our premium furniture collection designed for modern living.
+        </p>
+
+        <a href="{% url 'product_list' %}" class="btn btn-warning btn-lg px-5 py-3">
+            Shop Now
+        </a>
+
+    </div>
+
+</section>
+
+<style>
+
+.about-hero{
+    background:
+        linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)),
+        url("{% static 'images/about-hero.jpg' %}") center/cover no-repeat;
+    overflow:hidden;
+}
+
+.founder-section{
+    background:#111111;
+}
+
+.why-section{
+    background:#1b1b1b;
+}
+
+.cta-section{
+    background:
+        linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)),
+        url("{% static 'images/cta-bg.jpg' %}") center/cover no-repeat;
+}
+
+.overlay{
+    position:absolute;
+    inset:0;
+}
+
+.hero-image{
+    max-height:650px;
+    animation:floatImage 4s ease-in-out infinite;
+    filter:drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+}
+
+@keyframes floatImage{
+
+    0%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-15px);
+    }
+
+    100%{
+        transform:translateY(0px);
+    }
+
+}
+
+.about-img,
+.founder-img{
+    transition:0.5s ease;
+}
+
+.about-img:hover,
+.founder-img:hover{
+    transform:scale(1.03);
+}
+
+.stats-box{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.craft-card{
+    transition:0.4s ease;
+    overflow:hidden;
+}
+
+.craft-card:hover{
+    transform:translateY(-10px);
+}
+
+.craft-card img{
+    transition:0.5s ease;
+    height:280px;
+    object-fit:cover;
+}
+
+.craft-card:hover img{
+    transform:scale(1.08);
+}
+
+.feature-box{
+    background:rgba(255,255,255,0.05);
+    padding:35px 25px;
+    border-radius:25px;
+    text-align:center;
+    transition:0.4s ease;
+    backdrop-filter:blur(10px);
+}
+
+.feature-box:hover{
+    transform:translateY(-10px);
+    background:rgba(255,255,255,0.1);
+}
+
+.btn-warning{
+    background:#c8a96b;
+    border:none;
+    color:white;
+    transition:0.3s ease;
+}
+
+.btn-warning:hover{
+    background:#b89350;
+    transform:translateY(-2px);
+}
+
+.btn-outline-light:hover{
+    color:black;
+}
+
+h1,h2,h3,h4,h5{
+    letter-spacing:0.5px;
+}
+
+@media(max-width:991px){
+
+    .hero-image{
+        max-height:400px;
+        margin-top:40px;
+    }
+
+    .about-hero h1{
+        font-size:2.7rem;
+    }
+
+}
+
+</style>
+
+{% endblock %}

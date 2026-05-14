@@ -1,0 +1,101 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Products{% endblock %}
+
+{% block extra_css %}
+<style>
+.ptable { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ptable th {
+    padding: 10px 14px; font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); font-weight: 700;
+    border-bottom: 1px solid var(--border); text-align: left;
+    font-family: 'Space Mono', monospace;
+}
+.ptable td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.ptable tbody tr:last-child td { border-bottom: none; }
+.ptable tbody tr:hover { background: var(--surface2); }
+.pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+}
+.pill-green { background: rgba(110,231,183,0.12); color: var(--accent); border: 1px solid rgba(110,231,183,0.2); }
+.pill-amber { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+.pill-blue  { background: rgba(129,140,248,0.12); color: var(--accent2); border: 1px solid rgba(129,140,248,0.2); }
+.pill-gray  { background: rgba(100,116,139,0.12); color: var(--muted); border: 1px solid rgba(100,116,139,0.2); }
+.act-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); text-decoration: none; transition: background .15s;
+}
+.act-btn:hover { background: #222638; color: #fff; }
+.act-btn.danger { color: #f87171; border-color: rgba(248,113,113,0.2); background: rgba(248,113,113,0.06); }
+.act-btn.danger:hover { background: rgba(248,113,113,0.15); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(110,231,183,.15),rgba(129,140,248,.15));border:1px solid rgba(110,231,183,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">🛒</div>
+        <span style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff">Products</span>
+    </div>
+    <a href="{% url 'add_product' %}" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;background:linear-gradient(135deg,rgba(110,231,183,.15),rgba(129,140,248,.1));color:var(--accent);border:1px solid rgba(110,231,183,.25);text-decoration:none;font-family:'Sora',sans-serif">
+        + Add Product
+    </a>
+</div>
+
+<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+    <table class="ptable">
+        <thead>
+            <tr>
+                <th style="width:42px">#</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th style="width:70px">Stock</th>
+                <th style="width:100px">Delivery</th>
+                <th style="width:90px">Featured</th>
+                <th style="width:120px">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td style="color:var(--muted);font-size:12px;font-family:'Space Mono',monospace">{{ forloop.counter }}</td>
+                <td style="font-weight:600;color:#fff">{{ p.name }}</td>
+                <td style="color:var(--muted)">{{ p.category.name }}</td>
+                <td style="font-family:'Space Mono',monospace;color:var(--accent)">Rs. {{ p.get_price }}</td>
+                <td>{{ p.stock }}</td>
+                <td>
+                    {% if p.delivery_type == "free" %}
+                        <span class="pill pill-green">🚚 Free</span>
+                    {% else %}
+                        <span class="pill pill-amber">💳 Paid</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.featured %}
+                        <span class="pill pill-blue">⭐ Yes</span>
+                    {% else %}
+                        <span class="pill pill-gray">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <a href="{% url 'edit_product' p.id %}" class="act-btn">✏️ Edit</a>
+                        <a href="{% url 'delete_product' p.id %}" class="act-btn danger"
+                           onclick="return confirm('Delete this product?')">🗑</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align:center;padding:32px;color:var(--muted);font-size:13px">
+                    No products found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

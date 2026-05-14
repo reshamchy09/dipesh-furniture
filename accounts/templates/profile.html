@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 700px;">
+
+    <h3 class="mb-4">My Profile</h3>
+
+    <!-- ================= USER INFO ================= -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Account Info</h5>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="update_profile">
+
+                <div class="mb-3">
+                    <label>Username</label>
+                    <input type="text" name="username" class="form-control"
+                           value="{{ request.user.username }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    <input type="email" class="form-control"
+                           value="{{ request.user.email }}" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label>Phone</label>
+                    <input type="text" name="phone" class="form-control"
+                           value="{{ profile.phone }}">
+                </div>
+
+                <div class="mb-3">
+                    <label>Address</label>
+                    <textarea name="address" class="form-control">{{ profile.address }}</textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>City</label>
+                        <input type="text" name="city" class="form-control"
+                               value="{{ profile.city }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label>Postal Code</label>
+                        <input type="text" name="postal_code" class="form-control"
+                               value="{{ profile.postal_code }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3 w-100">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= PASSWORD CHANGE ================= -->
+    <div class="card">
+        <div class="card-body">
+            <h5>Change Password</h5>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="change_password">
+
+                <div class="mb-3">
+                    <label>Old Password</label>
+                    <input type="password" name="old_password" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label>New Password</label>
+                    <input type="password" name="new_password1" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="new_password2" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100">
+                    Change Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

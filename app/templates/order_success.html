@@ -1,0 +1,578 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #F5F3EE;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .page-wrapper {
+    min-height: 100vh;
+    background: #F5F3EE;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px;
+  }
+
+  /* ── SUCCESS BADGE ── */
+  .badge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .checkmark-ring {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #1A1A1A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .checkmark-ring svg {
+    width: 28px;
+    height: 28px;
+    stroke: #FFFFFF;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .badge-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6B6660;
+  }
+
+  /* ── SLIP CARD ── */
+  .slip {
+    width: 100%;
+    max-width: 520px;
+    background: #FFFFFF;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.06);
+    position: relative;
+  }
+
+  /* perforated top edge */
+  .slip::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 10px;
+    background:
+      radial-gradient(circle at 0 50%, #F5F3EE 8px, transparent 8px),
+      radial-gradient(circle at 100% 50%, #F5F3EE 8px, transparent 8px);
+    background-color: #1A1A1A;
+    background-size: 22px 10px;
+    background-repeat: repeat-x;
+  }
+
+  /* ── SLIP HEADER ── */
+  .slip-header {
+    background: #1A1A1A;
+    padding: 28px 32px 32px;
+    color: #FFFFFF;
+  }
+
+  .slip-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+  }
+
+  .order-tag {
+    text-align: right;
+  }
+
+  .order-tag .label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888480;
+    display: block;
+  }
+
+  .order-tag .number {
+    font-size: 15px;
+    font-weight: 600;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    font-family: 'DM Mono', 'Courier New', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .total-display {
+    border-top: 0.5px solid #333;
+    padding-top: 20px;
+  }
+
+  .total-display .total-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888480;
+    margin-bottom: 4px;
+  }
+
+  .total-display .total-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 40px;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .total-display .currency {
+    font-size: 20px;
+    vertical-align: super;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: #888480;
+    margin-right: 4px;
+  }
+
+  /* ── SLIP BODY ── */
+  .slip-body {
+    padding: 28px 32px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #B0ABA6;
+    margin-bottom: 14px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .info-field .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #B0ABA6;
+    margin-bottom: 3px;
+  }
+
+  .info-field .field-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1A1A1A;
+    line-height: 1.4;
+  }
+
+  .info-field.full {
+    grid-column: 1 / -1;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 0.5px;
+    background: #EEEBE6;
+  }
+
+  .divider-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #D5D0CA;
+  }
+
+  /* ── SHOP SECTION ── */
+  .shop-section {
+    background: #FAFAF8;
+    border: 0.5px solid #EEEBE6;
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+
+  .shop-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .shop-icon {
+    width: 36px;
+    height: 36px;
+    background: #1A1A1A;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .shop-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: #FFFFFF;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .shop-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: #1A1A1A;
+    letter-spacing: -0.01em;
+  }
+
+  .shop-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .shop-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: #5A5652;
+  }
+
+  .shop-row svg {
+    width: 14px;
+    height: 14px;
+    stroke: #B0ABA6;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── SLIP FOOTER ── */
+  .slip-footer {
+    border-top: 0.5px solid #EEEBE6;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: #B0ABA6;
+  }
+
+  .footer-note strong {
+    color: #6B6660;
+    font-weight: 500;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #F0FBF4;
+    border: 0.5px solid #BFEECF;
+    border-radius: 100px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #217A3B;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #28A745;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* perforated bottom edge */
+  .slip::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 10px;
+    background:
+      radial-gradient(circle at 0 50%, #F5F3EE 8px, transparent 8px),
+      radial-gradient(circle at 100% 50%, #F5F3EE 8px, transparent 8px);
+    background-color: #EEEBE6;
+    background-size: 22px 10px;
+    background-repeat: repeat-x;
+  }
+
+  /* ── ACTION BUTTONS ── */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #1A1A1A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 13px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: #333333; }
+
+  .btn-primary svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .btn-secondary {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    border: 0.5px solid #D5D0CA;
+    border-radius: 6px;
+    padding: 13px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .btn-secondary:hover { background: #F5F3EE; }
+
+  .btn-secondary svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── CONFIRMATION NOTE ── */
+  .confirmation-note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #B0ABA6;
+    text-align: center;
+  }
+</style>
+
+<div class="page-wrapper">
+
+  <!-- SUCCESS BADGE -->
+  <div class="badge-wrap">
+    <div class="checkmark-ring">
+      <svg viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <span class="badge-label">Order Confirmed</span>
+  </div>
+
+  <!-- SLIP (captured by html2canvas) -->
+  <div class="slip" id="receipt">
+
+    <!-- HEADER -->
+    <div class="slip-header">
+      <div class="slip-header-top">
+        <span class="brand">Order Receipt</span>
+        <div class="order-tag">
+          <span class="label">Order No.</span>
+          <span class="number">{{ order.order_number }}</span>
+        </div>
+      </div>
+      <div class="total-display">
+        <div class="total-label">Total Amount</div>
+        <div class="total-amount">
+          <span class="currency">Rs</span>{{ order.total_amount }}
+        </div>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="slip-body">
+
+      <!-- Customer Info -->
+      <div class="section-label">Customer Details</div>
+      <div class="info-grid">
+        <div class="info-field">
+          <div class="field-label">Name</div>
+          <div class="field-value">{{ order.first_name }}</div>
+        </div>
+        <div class="info-field">
+          <div class="field-label">Phone</div>
+          <div class="field-value">{{ order.phone }}</div>
+        </div>
+        <div class="info-field full">
+          <div class="field-label">Email</div>
+          <div class="field-value">{{ order.email }}</div>
+        </div>
+        <div class="info-field full">
+          <div class="field-label">Delivery Address</div>
+          <div class="field-value">{{ order.address }}, {{ order.city }}</div>
+        </div>
+      </div>
+
+      <!-- Shop Details -->
+      {% if shop %}
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-dot"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="section-label">Sold By</div>
+      <div class="shop-section">
+        <div class="shop-name-row">
+          <div class="shop-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <span class="shop-name">{{ shop.shop_name }}</span>
+        </div>
+        <div class="shop-details">
+          <div class="shop-row">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.73 5.73l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {{ shop.contact_number }}
+          </div>
+          <div class="shop-row">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            {{ shop.whatsapp_number }}
+          </div>
+          <div class="shop-row">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            {{ shop.email }}
+          </div>
+          <div class="shop-row">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ shop.physical_address }}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="slip-footer">
+      <div class="footer-note">
+        Confirmation sent to<br>
+        <strong>{{ order.email }}</strong>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        Processing
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-row">
+    <button class="btn-primary" onclick="downloadImage()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download Slip
+    </button>
+    <a href="{% url 'product_list' %}" class="btn-secondary">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Continue Shopping
+    </a>
+  </div>
+
+  <p class="confirmation-note">
+    A copy of this receipt will be emailed to you shortly.
+  </p>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+function downloadImage() {
+  const receipt = document.getElementById("receipt");
+  html2canvas(receipt, {
+    scale: 3,
+    useCORS: true,
+    backgroundColor: '#FFFFFF'
+  }).then(canvas => {
+    const image = canvas.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.href = image;
+    link.download = "order-slip-{{ order.order_number }}.png";
+    link.click();
+  });
+}
+</script>
+
+{% endblock %}

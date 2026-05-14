@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-4">
+
+    <h2>✏️ Edit Shop Location</h2>
+
+    <div class="card shadow p-4">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Name</label>
+                <input type="text" name="name" class="form-control" value="{{ location.name }}">
+            </div>
+
+            <div class="mb-3">
+                <label>Address</label>
+                <textarea name="address" class="form-control">{{ location.address }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ location.phone }}">
+            </div>
+
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" value="{{ location.email }}">
+            </div>
+
+            <div class="mb-3">
+                <label>Google Map URL</label>
+                <input type="url" name="iframe_url" class="form-control" value="{{ location.iframe_url }}">
+            </div>
+
+            <div class="mb-3">
+                <label>Working Hours</label>
+                <textarea name="working_hours" class="form-control">{{ location.working_hours }}</textarea>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="is_active" class="form-check-input"
+                    {% if location.is_active %}checked{% endif %}>
+                <label class="form-check-label">Active</label>
+            </div>
+
+            <button class="btn btn-primary">Update</button>
+            <a href="{% url 'shop_location_list' %}" class="btn btn-secondary">Cancel</a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

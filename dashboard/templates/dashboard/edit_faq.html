@@ -1,0 +1,97 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Edit FAQ{% endblock %}
+
+{% block extra_css %}
+<style>
+.ef-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.ef-sec-header {
+    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+}
+.ef-sec-header span {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+}
+.ef-body { padding: 18px; }
+.ef-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.ef-field:last-child { margin-bottom: 0; }
+.ef-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ef-input {
+    font-size: 13px; border-radius: 9px; border: 1px solid var(--border);
+    padding: 9px 12px; background: var(--surface2); color: var(--text);
+    width: 100%; outline: none; transition: border-color .15s; font-family: 'Sora', sans-serif;
+}
+.ef-input:focus { border-color: rgba(110,231,183,.3); }
+.ef-textarea { resize: vertical; min-height: 110px; }
+.ef-check-row { display: flex; align-items: center; gap: 10px; }
+.ef-check-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.ef-check-row label { font-size: 13px; color: var(--text); cursor: pointer; }
+.ef-footer {
+    padding: 14px 18px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.ef-actions { display: flex; gap: 10px; }
+.ef-btn-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid rgba(110,231,183,.3); cursor: pointer; font-family: 'Sora', sans-serif;
+    background: linear-gradient(135deg, rgba(110,231,183,.2), rgba(52,211,153,.15));
+    color: var(--accent);
+}
+.ef-btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--muted); cursor: pointer; font-family: 'Sora', sans-serif; text-decoration: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(129,140,248,.15),rgba(244,114,182,.12));border:1px solid rgba(129,140,248,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">✏️</div>
+    <span style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff">Edit FAQ</span>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    <div class="ef-card">
+
+        <div class="ef-sec-header"><span>❓</span><span>Question &amp; answer</span></div>
+        <div class="ef-body">
+            <div class="ef-field">
+                <label class="ef-label">Question</label>
+                <input class="ef-input" type="text" name="question" value="{{ faq.question }}" placeholder="Enter the question">
+            </div>
+            <div class="ef-field">
+                <label class="ef-label">Answer</label>
+                <textarea class="ef-input ef-textarea" name="answer">{{ faq.answer }}</textarea>
+            </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border)"></div>
+
+        <div class="ef-sec-header"><span>⚙️</span><span>Settings</span></div>
+        <div class="ef-body">
+            <div class="ef-field" style="max-width:160px">
+                <label class="ef-label">Display order</label>
+                <input class="ef-input" type="number" name="order" value="{{ faq.order }}" placeholder="1">
+            </div>
+        </div>
+
+        <div class="ef-footer">
+            <div class="ef-check-row">
+                <input type="checkbox" name="is_active" id="is_active" {% if faq.is_active %}checked{% endif %}>
+                <label for="is_active">Mark as active</label>
+            </div>
+            <div class="ef-actions">
+                <button type="submit" class="ef-btn-primary">✓ Update FAQ</button>
+                <a href="{% url 'faq_list' %}" class="ef-btn-secondary">← Cancel</a>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+{% endblock %}

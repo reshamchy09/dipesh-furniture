@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-4">
+
+    <h2>➕ Add Hero Slide</h2>
+
+    <div class="card p-4 shadow">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Title</label>
+                <input type="text" name="title" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Subtitle</label>
+                <input type="text" name="subtitle" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label>Link URL</label>
+                <input type="url" name="link_url" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label>Order</label>
+                <input type="number" name="order" class="form-control" value="0">
+            </div>
+
+            <div class="mb-3">
+                <label>Image</label>
+                <input type="file" name="image" class="form-control" required>
+            </div>
+
+            <button class="btn btn-success">Save</button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

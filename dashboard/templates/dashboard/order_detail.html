@@ -1,0 +1,351 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Order Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+    .page-header-icon {
+        width: 44px; height: 44px;
+        background: linear-gradient(135deg, rgba(110,231,183,0.15), rgba(129,140,248,0.15));
+        border: 1px solid rgba(110,231,183,0.2);
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 20px;
+    }
+    .page-header h2 {
+        font-family: 'Space Mono', monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+    .order-num {
+        font-size: 13px;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        background: rgba(110,231,183,0.08);
+        padding: 3px 10px;
+        border-radius: 20px;
+        border: 1px solid rgba(110,231,183,0.15);
+    }
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+    @media (max-width: 800px) { .detail-grid { grid-template-columns: 1fr; } }
+    .od-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+    .od-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .od-card-header h5 {
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 700;
+        margin: 0;
+    }
+    .od-card-body { padding: 20px; }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+        gap: 12px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        flex-shrink: 0;
+    }
+    .info-value {
+        font-size: 13px;
+        color: var(--text);
+        text-align: right;
+        font-weight: 500;
+    }
+    .od-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-family: 'Space Mono', monospace;
+    }
+    .badge-pending   { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+    .badge-processing{ background: rgba(129,140,248,0.12); color: var(--accent2); border: 1px solid rgba(129,140,248,0.2); }
+    .badge-shipped   { background: rgba(56,189,248,0.12);  color: #38bdf8; border: 1px solid rgba(56,189,248,0.2); }
+    .badge-delivered { background: rgba(110,231,183,0.12); color: var(--accent); border: 1px solid rgba(110,231,183,0.2); }
+    .badge-cancelled { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+    .billing-table { width: 100%; border-collapse: collapse; }
+    .billing-table tr { border-bottom: 1px solid var(--border); }
+    .billing-table tr:last-child { border-bottom: none; }
+    .billing-table th, .billing-table td { padding: 12px 16px; font-size: 13px; text-align: left; }
+    .billing-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .billing-table td { color: var(--text); font-weight: 500; }
+    .billing-grand { background: linear-gradient(135deg, rgba(110,231,183,0.06), rgba(129,140,248,0.04)); }
+    .billing-grand th { color: var(--accent); font-size: 13px; }
+    .billing-grand td { color: var(--accent); font-weight: 700; font-size: 15px; }
+    .items-table { width: 100%; border-collapse: collapse; }
+    .items-table thead tr { border-bottom: 1px solid var(--border); }
+    .items-table th {
+        padding: 10px 16px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        font-weight: 700;
+    }
+    .items-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .items-table tbody tr:last-child { border-bottom: none; }
+    .items-table tbody tr:hover { background: var(--surface2); }
+    .items-table td { padding: 13px 16px; font-size: 13px; color: var(--text); }
+    .items-table .product-cell { font-weight: 600; color: #fff; }
+    .items-table .qty-cell { font-family: 'Space Mono', monospace; color: var(--accent2); font-size: 12px; }
+    .items-table .price-cell { color: var(--muted); font-size: 12px; }
+    .items-table .total-cell { color: var(--accent); font-weight: 600; font-family: 'Space Mono', monospace; }
+    .status-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .form-group-od { flex: 1; min-width: 180px; }
+    .od-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 7px; }
+    .od-select {
+        width: 100%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 9px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-family: 'Sora', sans-serif;
+        appearance: none;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .od-select:focus { border-color: rgba(110,231,183,0.3); }
+    .od-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Sora', sans-serif;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .od-btn-map     { background: linear-gradient(135deg,rgba(110,231,183,0.15),rgba(129,140,248,0.1)); color: var(--accent); border: 1px solid rgba(110,231,183,0.25); padding: 5px 12px; font-size: 12px; }
+    .od-btn-success { background: linear-gradient(135deg,rgba(110,231,183,0.2),rgba(52,211,153,0.15)); color: var(--accent); border: 1px solid rgba(110,231,183,0.3); height: 40px; }
+    .od-btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .frozen-notice {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 16px;
+        background: rgba(248,113,113,0.06);
+        border: 1px solid rgba(248,113,113,0.15);
+        border-radius: 9px;
+        font-size: 13px;
+        color: #fca5a5;
+    }
+    .od-divider { height: 1px; background: var(--border); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-icon">🔍</div>
+    <div style="flex:1">
+        <h2>Order Details</h2>
+    </div>
+    <span class="order-num">{{ order.order_number }}</span>
+</div>
+
+<!-- Customer + Order Info -->
+<div class="detail-grid">
+
+    <div class="od-card">
+        <div class="od-card-header"><span>👤</span><h5>Customer Information</h5></div>
+        <div class="od-card-body">
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <span class="info-value">{{ order.user.username }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">{{ order.first_name }} {{ order.last_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ order.email }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Phone</span>
+                <span class="info-value">{{ order.phone }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Address</span>
+                <span class="info-value">{{ order.address }}, {{ order.city }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Postal Code</span>
+                <span class="info-value">{{ order.postal_code }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="od-card">
+        <div class="od-card-header"><span>📦</span><h5>Order Information</h5></div>
+        <div class="od-card-body">
+            <div class="info-row">
+                <span class="info-label">Order No.</span>
+                <span class="info-value" style="font-family:'Space Mono',monospace;color:var(--accent2);">{{ order.order_number }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status</span>
+                <span class="info-value">
+                    <span class="od-badge badge-{{ order.status }}">● {{ order.get_status_display }}</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Date</span>
+                <span class="info-value">{{ order.created_at }}</span>
+            </div>
+            {% if has_location %}
+            <div class="info-row">
+                <span class="info-label">Location</span>
+                <span class="info-value">
+                    <a href="https://www.google.com/maps?q={{ order.latitude }},{{ order.longitude }}"
+                       target="_blank" class="od-btn od-btn-map">📍 View Map</a>
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Billing + Status/Invoice -->
+<div class="detail-grid">
+
+    <div class="od-card">
+        <div class="od-card-header"><span>💰</span><h5>Billing Summary</h5></div>
+        <table class="billing-table">
+            <tr>
+                <th>Delivery Charge ({{ order.delivery_location.name }})</th>
+                <td>{% if order.delivery_location %}Rs. {{ order.delivery_location.delivery_charge }}{% else %}Rs. 0{% endif %}</td>
+            </tr>
+            <tr>
+                <th>VAT / Tax (13%)</th>
+                <td>Rs. {{ vat_amount }}</td>
+            </tr>
+            <tr>
+                <th>Product Total</th>
+                <td>Rs. {{ subtotal }}</td>
+            </tr>
+            <tr class="billing-grand">
+                <th>Grand Total</th>
+                <td><b>Rs. {{ grand_total }}</b></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="od-card">
+        <div class="od-card-header"><span>🔄</span><h5>Update Status</h5></div>
+        <div class="od-card-body">
+            {% if order.status == "delivered" or order.status == "cancelled" %}
+                <div class="frozen-notice">
+                    🔒 This order is <strong style="margin:0 4px;">{{ order.get_status_display }}</strong> and cannot be updated.
+                </div>
+            {% else %}
+                <form method="POST" action="{% url 'update_order_status' order.id %}" class="status-form">
+                    {% csrf_token %}
+                    <div class="form-group-od">
+                        <label class="od-label">Change Status To</label>
+                        <select name="status" class="od-select">
+                            {% if order.status == "pending" %}
+                                <option value="pending" selected disabled>Pending (current)</option>
+                                <option value="processing">Processing</option>
+                                <option value="cancelled">Cancelled</option>
+                            {% elif order.status == "processing" %}
+                                <option value="processing" selected disabled>Processing (current)</option>
+                                <option value="shipped">Shipped</option>
+                            {% elif order.status == "shipped" %}
+                                <option value="shipped" selected disabled>Shipped (current)</option>
+                                <option value="delivered">Delivered</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <button type="submit" class="od-btn od-btn-success">✓ Update</button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if order.status == "processing" or order.status == "shipped" or order.status == "delivered" %}
+        <div class="od-divider"></div>
+        <div class="od-card-header" style="border-bottom:none;"><span>🧾</span><h5>Invoice</h5></div>
+        <div class="od-card-body" style="padding-top:12px;">
+            <a href="{% url 'order_bill' order.id %}" target="_blank" class="od-btn od-btn-secondary">
+                🖨️ View / Download Bill
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Order Items -->
+<div class="od-card" style="margin-bottom:18px;">
+    <div class="od-card-header"><span>🛒</span><h5>Order Items</h5></div>
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td class="product-cell">{{ item.product.name }}</td>
+                <td class="qty-cell">× {{ item.quantity }}</td>
+                <td class="price-cell">Rs. {{ item.price }}</td>
+                <td class="total-cell">Rs. {{ item.get_total_price }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

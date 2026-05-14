@@ -1,0 +1,283 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Shop Settings{% endblock %}
+
+{% block extra_css %}
+<style>
+.ef-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+.ef-sec-header { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.ef-sec-header span { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.ef-body { padding: 18px; }
+.ef-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ef-full { grid-column: 1 / -1; }
+.ef-field { display: flex; flex-direction: column; gap: 5px; }
+.ef-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ef-input {
+    font-size: 13px; border-radius: 9px; border: 1px solid var(--border);
+    padding: 9px 12px; background: var(--surface2); color: var(--text);
+    width: 100%; outline: none; transition: border-color .15s; font-family: 'Sora', sans-serif;
+}
+.ef-input:focus { border-color: rgba(110,231,183,.3); }
+.ef-textarea { resize: vertical; min-height: 80px; }
+
+/* Icon inputs */
+.ef-input-wrap { position: relative; }
+.ef-input-wrap .ef-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; }
+.ef-input-wrap input { padding-left: 34px; }
+
+/* File upload rows */
+.file-row { display: flex; align-items: center; gap: 12px; }
+.img-preview-circle { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+.img-preview-sq { width: 64px; height: 64px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+.img-placeholder-circle { width: 56px; height: 56px; border-radius: 50%; background: var(--surface2); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--muted); flex-shrink: 0; }
+.img-placeholder-sq { width: 64px; height: 64px; border-radius: 9px; background: var(--surface2); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--muted); flex-shrink: 0; }
+.file-zone {
+    flex: 1; border: 1px dashed var(--border); border-radius: 9px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; background: var(--surface2); transition: background .15s;
+}
+.file-zone:hover { background: #222638; }
+.file-zone input[type=file] { display: none; }
+.file-zone-text { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.file-zone-text strong { color: var(--text); font-weight: 600; }
+
+/* Social grid */
+.social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.social-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 12px; transition: border-color .15s;
+}
+.social-item:focus-within { border-color: rgba(110,231,183,.3); }
+.social-icon { font-size: 17px; flex-shrink: 0; width: 22px; text-align: center; }
+.social-item input {
+    background: transparent; border: none; outline: none;
+    font-size: 13px; color: var(--text); width: 100%; font-family: 'Sora', sans-serif;
+}
+.social-item input::placeholder { color: var(--muted); }
+
+/* Footer */
+.ef-footer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+.ef-btn-save {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 24px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid rgba(110,231,183,.3); cursor: pointer; font-family: 'Sora', sans-serif;
+    background: linear-gradient(135deg, rgba(110,231,183,.2), rgba(52,211,153,.15));
+    color: var(--accent);
+}
+@media (max-width: 640px) {
+    .ef-grid, .social-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:22px">
+    <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(110,231,183,.15),rgba(129,140,248,.15));border:1px solid rgba(110,231,183,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">⚙️</div>
+    <span style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff">Shop Settings</span>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+    <!-- BASIC INFO -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>🏪</span><span>Basic information</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Shop name</label>
+                    <input class="ef-input" type="text" name="shop_name" value="{{ shop.shop_name }}" placeholder="Shop name">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Tagline</label>
+                    <input class="ef-input" type="text" name="tagline" value="{{ shop.tagline }}" placeholder="Short tagline">
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">About us</label>
+                    <textarea class="ef-input ef-textarea" name="about_us">{{ shop.about_us }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>📞</span><span>Contact details</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Phone number</label>
+                    <div class="ef-input-wrap">
+                        <span class="ef-icon">📞</span>
+                        <input class="ef-input" type="text" name="contact_number" value="{{ shop.contact_number }}" placeholder="+977-98XXXXXXXX">
+                    </div>
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">WhatsApp number</label>
+                    <div class="ef-input-wrap">
+                        <span class="ef-icon">💬</span>
+                        <input class="ef-input" type="text" name="whatsapp_number" value="{{ shop.whatsapp_number }}" placeholder="+977-98XXXXXXXX">
+                    </div>
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">Email</label>
+                    <div class="ef-input-wrap">
+                        <span class="ef-icon">✉️</span>
+                        <input class="ef-input" type="email" name="email" value="{{ shop.email }}" placeholder="shop@example.com">
+                    </div>
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">Physical address</label>
+                    <textarea class="ef-input" name="physical_address" style="min-height:64px;resize:vertical">{{ shop.physical_address }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>👤</span><span>Owner details</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Owner name</label>
+                    <input class="ef-input" type="text" name="owner_name" value="{{ shop.owner_name }}" placeholder="Full name">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Owner photo</label>
+                    <div class="file-row">
+                        {% if shop.owner_photo %}
+                            <img class="img-preview-circle" src="{{ shop.owner_photo.url }}" alt="Owner">
+                        {% else %}
+                            <div class="img-placeholder-circle">👤</div>
+                        {% endif %}
+                        <label class="file-zone" for="owner-photo">
+                            <span style="font-size:20px">📤</span>
+                            <div class="file-zone-text"><strong>Replace photo</strong><br>PNG, JPG</div>
+                            <input id="owner-photo" type="file" name="owner_photo" accept="image/*">
+                        </label>
+                    </div>
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">Owner message</label>
+                    <textarea class="ef-input" name="owner_message" style="min-height:70px;resize:vertical">{{ shop.owner_message }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BRANDING -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>🎨</span><span>Branding</span></div>
+        <div class="ef-body">
+            <div class="ef-field">
+                <label class="ef-label">Shop logo</label>
+                <div class="file-row">
+                    {% if shop.logo %}
+                        <img class="img-preview-sq" src="{{ shop.logo.url }}" alt="Logo">
+                    {% else %}
+                        <div class="img-placeholder-sq">🏪</div>
+                    {% endif %}
+                    <label class="file-zone" for="logo-upload">
+                        <span style="font-size:20px">📤</span>
+                        <div class="file-zone-text"><strong>Replace logo</strong><br>PNG, SVG — max 2 MB</div>
+                        <input id="logo-upload" type="file" name="logo" accept="image/*">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOCIAL MEDIA -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>🔗</span><span>Social media</span></div>
+        <div class="ef-body">
+            <div class="social-grid">
+                <div class="social-item">
+                    <span class="social-icon">📘</span>
+                    <input type="url" name="facebook" placeholder="Facebook URL" value="{{ shop.facebook }}">
+                </div>
+                <div class="social-item">
+                    <span class="social-icon">📸</span>
+                    <input type="url" name="instagram" placeholder="Instagram URL" value="{{ shop.instagram }}">
+                </div>
+                <div class="social-item">
+                    <span class="social-icon">▶️</span>
+                    <input type="url" name="youtube" placeholder="YouTube URL" value="{{ shop.youtube }}">
+                </div>
+                <div class="social-item">
+                    <span class="social-icon">🎵</span>
+                    <input type="url" name="tiktok" placeholder="TikTok URL" value="{{ shop.tiktok }}">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>🧾</span><span>Billing / invoice settings</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">PAN number</label>
+                    <input class="ef-input" type="text" name="pan_number" value="{{ shop.pan_number }}" placeholder="PAN">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Bank name</label>
+                    <input class="ef-input" type="text" name="bank_name" value="{{ shop.bank_name }}" placeholder="Bank name">
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">Bank account number</label>
+                    <input class="ef-input" type="text" name="bank_account_number" value="{{ shop.bank_account_number }}" placeholder="Account number">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Shop QR code</label>
+                    <div class="file-row">
+                        {% if shop.shop_qr_code %}
+                            <img class="img-preview-sq" src="{{ shop.shop_qr_code.url }}" alt="Shop QR">
+                        {% else %}
+                            <div class="img-placeholder-sq">📷</div>
+                        {% endif %}
+                        <label class="file-zone" for="shop-qr">
+                            <span style="font-size:20px">📤</span>
+                            <div class="file-zone-text"><strong>Replace QR</strong><br>PNG, JPG</div>
+                            <input id="shop-qr" type="file" name="shop_qr_code" accept="image/*">
+                        </label>
+                    </div>
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Bank QR code</label>
+                    <div class="file-row">
+                        {% if shop.bank_qr_code %}
+                            <img class="img-preview-sq" src="{{ shop.bank_qr_code.url }}" alt="Bank QR">
+                        {% else %}
+                            <div class="img-placeholder-sq">🏦</div>
+                        {% endif %}
+                        <label class="file-zone" for="bank-qr">
+                            <span style="font-size:20px">📤</span>
+                            <div class="file-zone-text"><strong>Replace QR</strong><br>PNG, JPG</div>
+                            <input id="bank-qr" type="file" name="bank_qr_code" accept="image/*">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOOGLE MAP -->
+    <div class="ef-card">
+        <div class="ef-sec-header"><span>📍</span><span>Google map</span></div>
+        <div class="ef-body">
+            <div class="ef-field">
+                <label class="ef-label">Embed iframe code</label>
+                <textarea class="ef-input ef-textarea" name="google_map_iframe" placeholder='<iframe src="https://maps.google.com/..." ...></iframe>'>{{ shop.google_map_iframe }}</textarea>
+            </div>
+        </div>
+        <div class="ef-footer">
+            <button type="submit" class="ef-btn-save">💾 Save Settings</button>
+        </div>
+    </div>
+
+</form>
+{% endblock %}

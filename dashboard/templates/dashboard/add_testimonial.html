@@ -1,0 +1,664 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}⭐ Add Testimonial{% endblock %}
+
+{% block extra_css %}
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px; height: 36px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 16px;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+        background: var(--surface);
+        color: #fff;
+        border-color: rgba(255,255,255,0.12);
+    }
+
+    .page-header-text .page-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 3px;
+    }
+
+    .page-header-text h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    /* Layout */
+    .form-layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 20px;
+        align-items: start;
+        animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    @media (max-width: 860px) {
+        .form-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .form-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+    }
+
+    .side-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .section-title {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent2);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .form-grid .span-2 { grid-column: span 2; }
+
+    @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .span-2 { grid-column: span 1; }
+    }
+
+    .form-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 24px 0;
+    }
+
+    /* Fields */
+    .field-group { display: flex; flex-direction: column; gap: 7px; }
+
+    .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+    }
+
+    .field-label .req { color: var(--accent3); margin-left: 2px; }
+
+    .field-input,
+    .field-textarea,
+    .field-select {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        font-size: 14px;
+        font-family: 'Sora', sans-serif;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder { color: var(--muted); }
+
+    .field-input:focus,
+    .field-textarea:focus,
+    .field-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(110,231,183,0.08);
+    }
+
+    .field-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .field-select option { background: #1a1e2a; }
+
+    .field-textarea {
+        resize: vertical;
+        min-height: 130px;
+        line-height: 1.6;
+    }
+
+    /* Star Rating Picker */
+    .star-picker {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 6px;
+        padding: 10px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+    }
+
+    .star-picker input { display: none; }
+
+    .star-picker label {
+        font-size: 26px;
+        color: var(--border);
+        cursor: pointer;
+        transition: color 0.15s, transform 0.15s;
+        line-height: 1;
+    }
+
+    .star-picker input:checked ~ label,
+    .star-picker label:hover,
+    .star-picker label:hover ~ label {
+        color: #fbbf24;
+    }
+
+    .star-picker label:hover { transform: scale(1.15); }
+
+    .star-hint {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+        font-family: 'Space Mono', monospace;
+    }
+
+    /* Avatar Upload */
+    .avatar-upload {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .avatar-circle {
+        width: 90px; height: 90px;
+        border-radius: 50%;
+        background: var(--surface2);
+        border: 2px dashed var(--border);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 36px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+    .avatar-circle:hover { border-color: var(--accent); }
+
+    .avatar-circle img {
+        position: absolute;
+        inset: 0;
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: none;
+        border-radius: 50%;
+    }
+
+    .avatar-circle input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .avatar-upload-label {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    .avatar-upload-label b { color: var(--accent); }
+
+    /* Live Preview Card */
+    .preview-card {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .preview-label {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 14px;
+    }
+
+    .preview-stars {
+        font-size: 16px;
+        margin-bottom: 10px;
+        letter-spacing: 2px;
+        color: #fbbf24;
+        min-height: 20px;
+    }
+
+    .preview-quote {
+        font-size: 13px;
+        color: #94a3b8;
+        line-height: 1.7;
+        font-style: italic;
+        margin-bottom: 14px;
+        min-height: 40px;
+    }
+
+    .preview-quote::before { content: '"'; color: var(--accent); font-size: 18px; }
+    .preview-quote::after  { content: '"'; color: var(--accent); font-size: 18px; }
+
+    .preview-author {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .preview-avatar {
+        width: 36px; height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent2), var(--accent3));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .preview-avatar img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: none;
+    }
+
+    .preview-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .preview-position {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    /* Toggle Switch */
+    .toggle-field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+    .toggle-field:hover { border-color: rgba(255,255,255,0.12); }
+
+    .toggle-label-wrap .toggle-title { font-size: 14px; font-weight: 600; color: #fff; }
+    .toggle-label-wrap .toggle-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toggle-switch {
+        position: relative;
+        width: 44px; height: 24px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        cursor: pointer;
+        transition: background 0.3s, border-color 0.3s;
+    }
+
+    .toggle-track::before {
+        content: '';
+        position: absolute;
+        left: 3px; top: 50%;
+        transform: translateY(-50%);
+        width: 16px; height: 16px;
+        background: var(--muted);
+        border-radius: 50%;
+        transition: left 0.3s, background 0.3s;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+        background: rgba(110,231,183,0.15);
+        border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-track::before {
+        left: 22px;
+        background: var(--accent);
+    }
+
+    /* Actions */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 4px;
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 28px;
+        background: linear-gradient(135deg, var(--accent), #34d399);
+        color: #0d0f14;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-family: 'Sora', sans-serif;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn-save:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        font-family: 'Sora', sans-serif;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: var(--surface2);
+        color: #fff;
+        border-color: rgba(255,255,255,0.1);
+    }
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <a href="{% url 'testimonial_list' %}" class="back-btn" title="Back">←</a>
+    <div class="page-header-text">
+        <div class="page-label">Content</div>
+        <h2>⭐ Add Testimonial</h2>
+    </div>
+</div>
+
+<form method="POST" enctype="multipart/form-data" id="testimonialForm">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- LEFT: Main Form -->
+    <div class="form-card">
+
+        <div class="section-title">👤 Author Details</div>
+        <div class="form-grid">
+
+            <div class="field-group">
+                <label class="field-label">Full Name <span class="req">*</span></label>
+                <input
+                    type="text"
+                    name="name"
+                    id="nameInput"
+                    class="field-input"
+                    placeholder="e.g. Aarav Sharma"
+                    required
+                    autocomplete="off"
+                    oninput="updatePreview()"
+                >
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Position / Role</label>
+                <input
+                    type="text"
+                    name="position"
+                    id="positionInput"
+                    class="field-input"
+                    placeholder="e.g. Verified Buyer"
+                    autocomplete="off"
+                    oninput="updatePreview()"
+                >
+            </div>
+
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="section-title">💬 Review</div>
+        <div class="field-group" style="margin-bottom: 18px;">
+            <label class="field-label">Testimonial Content <span class="req">*</span></label>
+            <textarea
+                name="content"
+                id="contentInput"
+                class="field-textarea"
+                placeholder="What did the customer say about your product or service…"
+                required
+                oninput="updatePreview()"
+            ></textarea>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Star Rating</label>
+            <div class="star-picker" id="starPicker">
+                <input type="radio" name="rating" id="s5" value="5" checked>
+                <label for="s5" title="5 stars" onclick="updatePreview()">★</label>
+                <input type="radio" name="rating" id="s4" value="4">
+                <label for="s4" title="4 stars" onclick="updatePreview()">★</label>
+                <input type="radio" name="rating" id="s3" value="3">
+                <label for="s3" title="3 stars" onclick="updatePreview()">★</label>
+                <input type="radio" name="rating" id="s2" value="2">
+                <label for="s2" title="2 stars" onclick="updatePreview()">★</label>
+                <input type="radio" name="rating" id="s1" value="1">
+                <label for="s1" title="1 star" onclick="updatePreview()">★</label>
+            </div>
+            <div class="star-hint" id="starHint">5 stars selected</div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Active Toggle -->
+        <label class="toggle-field" for="isActiveToggle" style="margin-bottom: 24px;">
+            <div class="toggle-label-wrap">
+                <div class="toggle-title">Publish Testimonial</div>
+                <div class="toggle-sub">Show this review on the website</div>
+            </div>
+            <div class="toggle-switch">
+                <input type="checkbox" name="is_active" id="isActiveToggle" checked>
+                <span class="toggle-track"></span>
+            </div>
+        </label>
+
+        <!-- Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn-save">💾 Save Testimonial</button>
+            <a href="{% url 'testimonial_list' %}" class="btn-cancel">Cancel</a>
+        </div>
+
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="side-card">
+
+        <!-- Avatar Upload -->
+        <div>
+            <div class="section-title">🖼 Photo</div>
+            <div class="avatar-upload">
+                <div class="avatar-circle" id="avatarCircle">
+                    <span id="avatarEmoji">👤</span>
+                    <img id="avatarPreviewImg" src="" alt="Preview">
+                    <input
+                        type="file"
+                        name="image"
+                        id="avatarInput"
+                        accept="image/*"
+                        onchange="previewAvatar(event)"
+                    >
+                </div>
+                <div class="avatar-upload-label">
+                    <b>Click to upload</b> a photo<br>
+                    <span>PNG, JPG — optional</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div>
+            <div class="section-title">👁 Live Preview</div>
+            <div class="preview-card">
+                <div class="preview-label">How it will appear</div>
+                <div class="preview-stars" id="previewStars">★★★★★</div>
+                <div class="preview-quote" id="previewContent">Your testimonial text will appear here…</div>
+                <div class="preview-author">
+                    <div class="preview-avatar" id="previewAvatar">
+                        <span id="previewInitial">?</span>
+                        <img id="previewAvatarImg" src="" alt="">
+                    </div>
+                    <div>
+                        <div class="preview-name" id="previewName">Customer Name</div>
+                        <div class="preview-position" id="previewPosition">Position</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</form>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    function updatePreview() {
+        const name     = document.getElementById('nameInput').value.trim();
+        const position = document.getElementById('positionInput').value.trim();
+        const content  = document.getElementById('contentInput').value.trim();
+        const rating   = document.querySelector('input[name="rating"]:checked')?.value || 5;
+
+        // Name & initial
+        document.getElementById('previewName').textContent     = name || 'Customer Name';
+        document.getElementById('previewPosition').textContent = position || 'Position';
+        document.getElementById('previewInitial').textContent  = name ? name[0].toUpperCase() : '?';
+
+        // Content
+        const contentEl = document.getElementById('previewContent');
+        contentEl.textContent = content || 'Your testimonial text will appear here…';
+
+        // Stars
+        const filled = '★'.repeat(Number(rating));
+        const empty  = '☆'.repeat(5 - Number(rating));
+        document.getElementById('previewStars').textContent = filled + empty;
+
+        // Star hint
+        document.getElementById('starHint').textContent = rating + ' star' + (rating > 1 ? 's' : '') + ' selected';
+    }
+
+    // Star click update
+    document.querySelectorAll('.star-picker input').forEach(input => {
+        input.addEventListener('change', updatePreview);
+    });
+
+    // Avatar preview
+    function previewAvatar(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = e => {
+            const src = e.target.result;
+
+            // Circle preview
+            document.getElementById('avatarEmoji').style.display = 'none';
+            const circleImg = document.getElementById('avatarPreviewImg');
+            circleImg.src = src;
+            circleImg.style.display = 'block';
+
+            // Sidebar preview
+            document.getElementById('previewInitial').style.display = 'none';
+            const previewImg = document.getElementById('previewAvatarImg');
+            previewImg.src = src;
+            previewImg.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Init
+    updatePreview();
+</script>
+{% endblock %}

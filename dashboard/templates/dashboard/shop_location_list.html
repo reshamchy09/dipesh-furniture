@@ -1,0 +1,527 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}🏪 Shop Locations{% endblock %}
+
+{% block extra_css %}
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .page-header-left .page-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 4px;
+    }
+
+    .page-header-left h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, var(--accent), #34d399);
+        color: #0d0f14;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.2s;
+        font-family: 'Sora', sans-serif;
+    }
+
+    .btn-add:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+        color: #0d0f14;
+    }
+
+    /* Toolbar */
+    .table-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        animation: fadeUp 0.4s 0.08s ease both;
+        flex-wrap: wrap;
+    }
+
+    .search-wrap {
+        position: relative;
+        flex: 1;
+        max-width: 320px;
+    }
+
+    .search-wrap .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        color: var(--muted);
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 9px 12px 9px 36px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 13px;
+        font-family: 'Sora', sans-serif;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .count-badge {
+        padding: 6px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        white-space: nowrap;
+    }
+
+    .count-badge span { color: var(--accent); font-weight: 700; }
+
+    /* Filter pills */
+    .filter-pills {
+        display: flex;
+        gap: 6px;
+    }
+
+    .pill {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Sora', sans-serif;
+    }
+
+    .pill:hover { color: #fff; border-color: rgba(255,255,255,0.15); }
+    .pill.active-pill { background: rgba(110,231,183,0.12); border-color: rgba(110,231,183,0.3); color: var(--accent); }
+
+    /* Table panel */
+    .table-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        animation: fadeUp 0.4s 0.12s ease both;
+    }
+
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .styled-table thead tr {
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .styled-table thead th {
+        padding: 13px 18px;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        font-weight: 400;
+        white-space: nowrap;
+    }
+
+    .styled-table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s;
+    }
+
+    .styled-table tbody tr:last-child { border-bottom: none; }
+    .styled-table tbody tr:hover { background: var(--surface2); }
+
+    .styled-table tbody td {
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    .row-num {
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+        width: 40px;
+    }
+
+    /* Location name */
+    .loc-name {
+        font-weight: 600;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .loc-icon {
+        width: 30px; height: 30px;
+        background: rgba(110,231,183,0.1);
+        border: 1px solid rgba(110,231,183,0.15);
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    /* Address */
+    .addr-text {
+        font-size: 13px;
+        color: var(--muted);
+        max-width: 220px;
+    }
+
+    /* Phone */
+    .phone-text {
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        color: var(--text);
+    }
+
+    /* Status badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: 'Space Mono', monospace;
+    }
+
+    .status-badge.active {
+        background: rgba(110,231,183,0.1);
+        border: 1px solid rgba(110,231,183,0.25);
+        color: var(--accent);
+    }
+
+    .status-badge.inactive {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .status-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+    }
+
+    .status-badge.active .status-dot   { background: var(--accent); }
+    .status-badge.inactive .status-dot { background: #f87171; }
+
+    /* Map button */
+    .btn-map {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        background: rgba(129,140,248,0.1);
+        border: 1px solid rgba(129,140,248,0.2);
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent2);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-map:hover {
+        background: rgba(129,140,248,0.2);
+        color: var(--accent2);
+    }
+
+    .no-map {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+    }
+
+    /* Action buttons */
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .btn-edit, .btn-delete, .btn-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-family: 'Sora', sans-serif;
+        transition: all 0.2s;
+    }
+
+    .btn-edit {
+        background: rgba(129,140,248,0.12);
+        border: 1px solid rgba(129,140,248,0.25);
+        color: var(--accent2);
+    }
+
+    .btn-edit:hover {
+        background: rgba(129,140,248,0.22);
+        color: var(--accent2);
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: #f87171;
+    }
+
+    .btn-delete:hover {
+        background: rgba(248,113,113,0.2);
+        color: #fca5a5;
+        transform: translateY(-1px);
+    }
+
+    .btn-toggle {
+        background: rgba(251,146,60,0.1);
+        border: 1px solid rgba(251,146,60,0.2);
+        color: #fb923c;
+    }
+
+    .btn-toggle:hover {
+        background: rgba(251,146,60,0.2);
+        color: #fdba74;
+        transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; }
+
+    .empty-state h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .table-panel { overflow-x: auto; }
+        .addr-text { display: none; }
+        .filter-pills { display: none; }
+    }
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-left">
+        <div class="page-label">Content</div>
+        <h2>🏪 Shop Locations</h2>
+    </div>
+    <a href="{% url 'add_shop_location' %}" class="btn-add">＋ Add Location</a>
+</div>
+
+<!-- Toolbar -->
+<div class="table-toolbar">
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+            type="text"
+            class="search-input"
+            id="locSearch"
+            placeholder="Search locations…"
+            onkeyup="filterTable()"
+        >
+    </div>
+
+    <div class="filter-pills">
+        <button class="pill active-pill" onclick="filterStatus('all', this)">All</button>
+        <button class="pill" onclick="filterStatus('active', this)">🟢 Active</button>
+        <button class="pill" onclick="filterStatus('inactive', this)">🔴 Inactive</button>
+    </div>
+
+    <div class="count-badge">
+        Total: <span id="rowCount">{{ locations|length }}</span>
+    </div>
+</div>
+
+<!-- Table Panel -->
+<div class="table-panel">
+    <table class="styled-table" id="locTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Map</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loc in locations %}
+            <tr data-status="{% if loc.is_active %}active{% else %}inactive{% endif %}">
+
+                <td class="row-num">{{ forloop.counter }}</td>
+
+                <td>
+                    <div class="loc-name">
+                        <div class="loc-icon">🏪</div>
+                        {{ loc.name }}
+                    </div>
+                </td>
+
+                <td><span class="addr-text">{{ loc.address|truncatechars:50 }}</span></td>
+
+                <td><span class="phone-text">{{ loc.phone }}</span></td>
+
+                <td>
+                    {% if loc.is_active %}
+                        <span class="status-badge active">
+                            <span class="status-dot"></span> Active
+                        </span>
+                    {% else %}
+                        <span class="status-badge inactive">
+                            <span class="status-dot"></span> Inactive
+                        </span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if loc.iframe_url %}
+                        <a href="{{ loc.iframe_url }}" target="_blank" class="btn-map">
+                            🗺 View Map
+                        </a>
+                    {% else %}
+                        <span class="no-map">— No Map</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="action-group">
+                        <a href="{% url 'edit_shop_location' loc.id %}" class="btn-edit">
+                            ✏️ Edit
+                        </a>
+                        <a href="{% url 'toggle_shop_location' loc.id %}" class="btn-toggle">
+                            🔄 Toggle
+                        </a>
+                        <a href="{% url 'delete_shop_location' loc.id %}"
+                           class="btn-delete"
+                           onclick="return confirm('Delete this location?')">
+                            🗑 Delete
+                        </a>
+                    </div>
+                </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        <div class="empty-icon">🏪</div>
+                        <h4>No Locations Yet</h4>
+                        <p>Add your first shop branch to get started.</p>
+                        <a href="{% url 'add_shop_location' %}" class="btn-add">＋ Add Location</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    let currentStatus = 'all';
+
+    function filterTable() {
+        applyFilters();
+    }
+
+    function filterStatus(status, btn) {
+        currentStatus = status;
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active-pill'));
+        btn.classList.add('active-pill');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const query = document.getElementById('locSearch').value.toLowerCase();
+        const rows  = document.querySelectorAll('#locTable tbody tr');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const text       = row.innerText.toLowerCase();
+            const rowStatus  = row.dataset.status || '';
+            const matchText  = text.includes(query);
+            const matchStatus = currentStatus === 'all' || rowStatus === currentStatus;
+
+            const show = matchText && matchStatus;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        document.getElementById('rowCount').textContent = visible;
+    }
+</script>
+{% endblock %}

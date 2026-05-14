@@ -1,0 +1,132 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Edit Testimonial{% endblock %}
+
+{% block extra_css %}
+<style>
+.ef-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.ef-sec-header { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.ef-sec-header span { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.ef-body { padding: 18px; }
+.ef-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ef-full { grid-column: 1 / -1; }
+.ef-field { display: flex; flex-direction: column; gap: 5px; }
+.ef-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ef-input {
+    font-size: 13px; border-radius: 9px; border: 1px solid var(--border);
+    padding: 9px 12px; background: var(--surface2); color: var(--text);
+    width: 100%; outline: none; transition: border-color .15s; font-family: 'Sora', sans-serif;
+}
+.ef-input:focus { border-color: rgba(110,231,183,.3); }
+.ef-textarea { resize: vertical; min-height: 88px; }
+
+/* Star rating */
+.star-select { display: flex; gap: 4px; padding: 6px 0; flex-direction: row-reverse; justify-content: flex-end; }
+.star-select input { display: none; }
+.star-select label { font-size: 24px; cursor: pointer; color: var(--muted); transition: color .15s; }
+.star-select input:checked ~ label,
+.star-select label:hover,
+.star-select label:hover ~ label { color: #fbbf24; }
+
+/* Image row */
+.img-row { display: flex; align-items: center; gap: 14px; }
+.img-preview-circle { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+.img-empty-circle { width: 68px; height: 68px; border-radius: 50%; background: var(--surface2); border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--muted); flex-shrink: 0; }
+.file-zone { flex: 1; border: 1px dashed var(--border); border-radius: 9px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; background: var(--surface2); transition: background .15s; }
+.file-zone:hover { background: #222638; }
+.file-zone input[type=file] { display: none; }
+
+.ef-check-row { display: flex; align-items: center; gap: 10px; }
+.ef-check-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.ef-check-row label { font-size: 13px; color: var(--text); cursor: pointer; }
+.ef-footer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.ef-actions { display: flex; gap: 10px; }
+.ef-btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid rgba(110,231,183,.3); cursor: pointer; font-family: 'Sora', sans-serif; background: linear-gradient(135deg, rgba(110,231,183,.2), rgba(52,211,153,.15)); color: var(--accent); }
+.ef-btn-secondary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer; font-family: 'Sora', sans-serif; text-decoration: none; }
+@media (max-width: 600px) { .ef-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(129,140,248,.15),rgba(244,114,182,.12));border:1px solid rgba(129,140,248,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">✏️</div>
+    <span style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff">Edit Testimonial</span>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="ef-card">
+
+        <div class="ef-sec-header"><span>👤</span><span>Person details</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Name</label>
+                    <input class="ef-input" type="text" name="name" value="{{ testimonial.name }}" placeholder="Full name">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Position</label>
+                    <input class="ef-input" type="text" name="position" value="{{ testimonial.position }}" placeholder="Job title or company">
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">Testimonial content</label>
+                    <textarea class="ef-input ef-textarea" name="content">{{ testimonial.content }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border)"></div>
+
+        <div class="ef-sec-header"><span>⭐</span><span>Rating &amp; photo</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Rating</label>
+                    <div class="star-select">
+                        <input type="radio" name="rating" id="s1" value="1" {% if testimonial.rating == 1 %}checked{% endif %}>
+                        <input type="radio" name="rating" id="s2" value="2" {% if testimonial.rating == 2 %}checked{% endif %}>
+                        <input type="radio" name="rating" id="s3" value="3" {% if testimonial.rating == 3 %}checked{% endif %}>
+                        <input type="radio" name="rating" id="s4" value="4" {% if testimonial.rating == 4 %}checked{% endif %}>
+                        <input type="radio" name="rating" id="s5" value="5" {% if testimonial.rating == 5 %}checked{% endif %}>
+                        <label for="s5" title="5 stars">★</label>
+                        <label for="s4" title="4 stars">★</label>
+                        <label for="s3" title="3 stars">★</label>
+                        <label for="s2" title="2 stars">★</label>
+                        <label for="s1" title="1 star">★</label>
+                    </div>
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Photo</label>
+                    <div class="img-row">
+                        {% if testimonial.image %}
+                            <img class="img-preview-circle" src="{{ testimonial.image.url }}" alt="{{ testimonial.name }}">
+                        {% else %}
+                            <div class="img-empty-circle">👤</div>
+                        {% endif %}
+                        <label class="file-zone" for="photo-upload">
+                            <span style="font-size:20px">📤</span>
+                            <div style="font-size:12px;color:var(--muted);line-height:1.5">
+                                <span style="color:var(--text);font-weight:600">Click to replace</span><br>PNG, JPG — max 2 MB
+                            </div>
+                            <input id="photo-upload" type="file" name="image" accept="image/*">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ef-footer">
+            <div class="ef-check-row">
+                <input type="checkbox" name="is_active" id="is_active" {% if testimonial.is_active %}checked{% endif %}>
+                <label for="is_active">Mark as active</label>
+            </div>
+            <div class="ef-actions">
+                <button type="submit" class="ef-btn-primary">✓ Update Testimonial</button>
+                <a href="{% url 'testimonial_list' %}" class="ef-btn-secondary">← Cancel</a>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+{% endblock %}

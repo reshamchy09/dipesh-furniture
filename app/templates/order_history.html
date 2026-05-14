@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">Your Order History</h2>
+
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order Code</th>
+                        <th>Date</th>
+                        <th>Total (NPR)</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+
+                            <td>{{ order.created_at|date:"F d, Y H:i" }}</td>
+
+                            <td>Rs {{ order.total_amount }}</td>
+
+                            <td>
+                                <span class="badge
+                                    {% if order.status == 'pending' %}bg-warning
+                                    {% elif order.status == 'processing' %}bg-info
+                                    {% elif order.status == 'shipped' %}bg-primary
+                                    {% elif order.status == 'delivered' %}bg-success
+                                    {% elif order.status == 'cancelled' %}bg-danger
+                                    {% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a href="{% url 'order_detail' order.order_number %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <a href="{% url 'cancel_order' order.order_number %}"
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Are you sure you want to cancel this order?')">
+                                        Cancel
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">Not allowed</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">
+            You have no orders yet.
+            <a href="{% url 'product_list' %}" class="alert-link">
+                Start shopping now!
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

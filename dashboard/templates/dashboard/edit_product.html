@@ -1,0 +1,137 @@
+{% extends 'dashboard/base.html' %}
+{% block page_title %}Edit Product{% endblock %}
+
+{% block extra_css %}
+<style>
+.ef-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 0; }
+.ef-section-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+}
+.ef-section-header span {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+}
+.ef-body { padding: 20px; }
+.ef-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ef-full { grid-column: 1 / -1; }
+.ef-field { display: flex; flex-direction: column; gap: 5px; }
+.ef-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ef-input {
+    font-size: 13px; border-radius: 9px; border: 1px solid var(--border);
+    padding: 9px 12px; background: var(--surface2); color: var(--text);
+    width: 100%; outline: none; transition: border-color .15s;
+    font-family: 'Sora', sans-serif;
+}
+.ef-input:focus { border-color: rgba(110,231,183,.3); }
+.ef-textarea { resize: vertical; min-height: 90px; }
+.ef-footer {
+    padding: 16px 20px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.ef-check { display: flex; align-items: center; gap: 10px; }
+.ef-check input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.ef-check label { font-size: 13px; color: var(--text); cursor: pointer; }
+.ef-actions { display: flex; gap: 10px; }
+.ef-btn-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer; font-family: 'Sora', sans-serif;
+    background: linear-gradient(135deg, rgba(110,231,183,.2), rgba(52,211,153,.15));
+    color: var(--accent); border: 1px solid rgba(110,231,183,.3);
+}
+.ef-btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--muted); cursor: pointer; font-family: 'Sora', sans-serif;
+    text-decoration: none;
+}
+@media (max-width: 640px) { .ef-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(129,140,248,.15),rgba(244,114,182,.12));border:1px solid rgba(129,140,248,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">✏️</div>
+    <span style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff">Edit Product</span>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    <div class="ef-card">
+
+        <!-- Basic Info -->
+        <div class="ef-section-header"><span>📦</span><span>Basic information</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Product name</label>
+                    <input class="ef-input" type="text" name="name" value="{{ product.name }}" required placeholder="Product name">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Slug</label>
+                    <input class="ef-input" type="text" name="slug" value="{{ product.slug }}" required placeholder="product-slug">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Category</label>
+                    <select class="ef-input" name="category">
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if product.category.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Stock</label>
+                    <input class="ef-input" type="number" name="stock" value="{{ product.stock }}" placeholder="0">
+                </div>
+                <div class="ef-field ef-full">
+                    <label class="ef-label">Description</label>
+                    <textarea class="ef-input ef-textarea" name="description">{{ product.description }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border)"></div>
+
+        <!-- Pricing & Delivery -->
+        <div class="ef-section-header"><span>💰</span><span>Pricing &amp; delivery</span></div>
+        <div class="ef-body">
+            <div class="ef-grid">
+                <div class="ef-field">
+                    <label class="ef-label">Price (Rs.)</label>
+                    <input class="ef-input" type="number" name="price" value="{{ product.price }}" placeholder="0">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Discount price (Rs.)</label>
+                    <input class="ef-input" type="number" name="discount_price" value="{{ product.discount_price }}" placeholder="0">
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Delivery type</label>
+                    <select class="ef-input" name="delivery_type">
+                        <option value="free" {% if product.delivery_type == "free" %}selected{% endif %}>Free delivery</option>
+                        <option value="paid" {% if product.delivery_type == "paid" %}selected{% endif %}>Paid delivery</option>
+                    </select>
+                </div>
+                <div class="ef-field">
+                    <label class="ef-label">Delivery fee (Rs.)</label>
+                    <input class="ef-input" type="number" name="delivery_fee" value="{{ product.delivery_fee }}" placeholder="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="ef-footer">
+            <div class="ef-check">
+                <input type="checkbox" name="featured" id="featured" {% if product.featured %}checked{% endif %}>
+                <label for="featured">Mark as featured product</label>
+            </div>
+            <div class="ef-actions">
+                <button type="submit" class="ef-btn-primary">✓ Update Product</button>
+                <a href="{% url 'admin_product_list' %}" class="ef-btn-secondary">✕ Cancel</a>
+            </div>
+        </div>
+
+    </div>
+</form>
+{% endblock %}

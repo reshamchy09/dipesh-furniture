@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+
+    <h2>Order Details</h2>
+
+    <div class="card p-4 shadow-sm mb-4">
+        <h5>Order: {{ order.order_number }}</h5>
+        <p><strong>Date:</strong> {{ order.created_at }}</p>
+        <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+        <p><strong>Total:</strong> Rs {{ order.total_amount }}</p>
+
+        <hr>
+
+        <h5>Your Info</h5>
+        <p><strong>Name:</strong> {{ order.first_name }} {{ order.last_name }}</p>
+        <p><strong>Email:</strong> {{ order.email }}</p>
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+        <p><strong>Address:</strong> {{ order.address }}, {{ order.city }}</p>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+        <h5>Order Items</h5>
+
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in order_items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>Rs {{ item.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>Rs {{ item.price|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

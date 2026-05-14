@@ -1,0 +1,807 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --brand-dark: #1a1a2e;
+    --brand-mid: #16213e;
+    --brand-accent: #0f3460;
+    --brand-gold: #c9a84c;
+    --brand-gold-light: #f0d080;
+    --brand-cream: #faf8f3;
+    --brand-muted: #8a8070;
+    --card-bg: #ffffff;
+    --card-border: rgba(201, 168, 76, 0.18);
+    --shadow-sm: 0 2px 12px rgba(26,26,46,0.06);
+    --shadow-md: 0 8px 32px rgba(26,26,46,0.10);
+    --shadow-hover: 0 16px 48px rgba(26,26,46,0.14);
+    --radius: 16px;
+    --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  .locations-page {
+    background: var(--brand-cream);
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+  }
+
+  /* ── Hero Banner ─────────────────────────────────────── */
+  .locations-hero {
+    background: var(--brand-dark);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 60% 120%, rgba(201,168,76,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 20% -10%, rgba(15,52,96,0.6) 0%, transparent 60%);
+    padding: 72px 40px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .locations-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 39px,
+      rgba(201,168,76,0.04) 39px,
+      rgba(201,168,76,0.04) 40px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(201,168,76,0.04) 39px,
+      rgba(201,168,76,0.04) 40px
+    );
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--brand-gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--brand-gold);
+    border-radius: 50%;
+  }
+
+  .locations-hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 400;
+    color: #fff;
+    margin: 0 0 16px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .locations-hero h1 em {
+    font-style: italic;
+    color: var(--brand-gold-light);
+  }
+
+  .hero-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 440px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+  }
+
+  /* ── Stats Row ───────────────────────────────────────── */
+  .hero-stats {
+    display: inline-flex;
+    gap: 0;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-item {
+    padding: 14px 28px;
+    text-align: center;
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    display: block;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--brand-gold-light);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ── Search Bar ──────────────────────────────────────── */
+  .search-section {
+    max-width: 560px;
+    margin: -28px auto 0;
+    padding: 0 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .search-wrapper {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .search-wrapper:focus-within {
+    border-color: rgba(201,168,76,0.45);
+    box-shadow: 0 8px 32px rgba(201,168,76,0.12);
+  }
+
+  .search-icon {
+    padding: 0 16px 0 20px;
+    color: var(--brand-muted);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 16px 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--brand-dark);
+    background: transparent;
+  }
+
+  .search-input::placeholder { color: #b8b0a0; }
+
+  .search-btn {
+    margin: 6px 8px;
+    padding: 10px 20px;
+    background: var(--brand-dark);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--transition);
+  }
+
+  .search-btn:hover { background: var(--brand-accent); }
+
+  /* ── Filter Tabs ─────────────────────────────────────── */
+  .filter-section {
+    max-width: 1200px;
+    margin: 40px auto 0;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-muted);
+    margin-right: 4px;
+  }
+
+  .filter-btn {
+    padding: 8px 18px;
+    border: 1.5px solid rgba(26,26,46,0.12);
+    background: #fff;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--brand-dark);
+    border-color: var(--brand-dark);
+    color: #fff;
+  }
+
+  /* ── Grid ────────────────────────────────────────────── */
+  .locations-grid {
+    max-width: 1200px;
+    margin: 32px auto 80px;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 28px;
+  }
+
+  /* ── Location Card ───────────────────────────────────── */
+  .loc-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition), transform var(--transition);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .loc-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+  }
+
+  /* Map */
+  .loc-map {
+    position: relative;
+    height: 220px;
+    background: #e8e4dc;
+    overflow: hidden;
+  }
+
+  .loc-map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .map-unavailable {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--brand-muted);
+    font-size: 13px;
+    background: linear-gradient(135deg, #f0ece3 0%, #e8e4dc 100%);
+  }
+
+  .map-unavailable svg {
+    opacity: 0.4;
+  }
+
+  .map-error-msg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    background: #f5f2ec;
+    color: var(--brand-muted);
+    font-size: 13px;
+    text-align: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Card badge */
+  .loc-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: var(--brand-dark);
+    color: var(--brand-gold-light);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+  }
+
+  /* Body */
+  .loc-body {
+    padding: 24px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .loc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .loc-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--brand-dark);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .open-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #edf7f0;
+    color: #1e7e45;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 100px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .open-indicator::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #2caa57;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Detail rows */
+  .loc-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13.5px;
+    color: #4a4540;
+    line-height: 1.5;
+  }
+
+  .detail-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f7f4ed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--brand-gold);
+  }
+
+  .detail-icon svg { width: 15px; height: 15px; }
+
+  .detail-text {
+    padding-top: 6px;
+  }
+
+  .detail-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand-muted);
+    margin-bottom: 2px;
+  }
+
+  .detail-value {
+    color: var(--brand-dark);
+    font-weight: 400;
+  }
+
+  .detail-value a {
+    color: var(--brand-accent);
+    text-decoration: none;
+  }
+
+  .detail-value a:hover { text-decoration: underline; }
+
+  /* Divider */
+  .loc-divider {
+    border: none;
+    border-top: 1px solid #f0ece3;
+    margin: 20px 0;
+  }
+
+  /* CTA Buttons */
+  .loc-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    flex: 1;
+    min-width: 120px;
+    padding: 11px 16px;
+    background: var(--brand-dark);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: background var(--transition);
+  }
+
+  .btn-primary:hover { background: var(--brand-accent); }
+
+  .btn-secondary {
+    flex: 1;
+    min-width: 120px;
+    padding: 11px 16px;
+    background: transparent;
+    color: var(--brand-dark);
+    border: 1.5px solid rgba(26,26,46,0.14);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: border-color var(--transition), background var(--transition);
+  }
+
+  .btn-secondary:hover {
+    background: #f7f4ed;
+    border-color: rgba(26,26,46,0.25);
+  }
+
+  .btn-icon { width: 14px; height: 14px; }
+
+  /* ── Empty State ─────────────────────────────────────── */
+  .empty-state {
+    max-width: 480px;
+    margin: 80px auto;
+    text-align: center;
+    padding: 0 32px;
+  }
+
+  .empty-icon {
+    width: 72px;
+    height: 72px;
+    background: #f0ece3;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    color: var(--brand-gold);
+  }
+
+  .empty-state h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--brand-dark);
+    margin: 0 0 12px;
+  }
+
+  .empty-state p {
+    color: var(--brand-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .locations-hero { padding: 56px 20px 48px; }
+    .hero-stats { flex-direction: column; gap: 0; }
+    .stat-item { border-right: none; border-bottom: 1px solid rgba(201,168,76,0.15); }
+    .stat-item:last-child { border-bottom: none; }
+    .locations-grid { grid-template-columns: 1fr; padding: 0 16px; }
+    .filter-section { padding: 0 16px; }
+    .loc-body { padding: 20px; }
+    .search-section { padding: 0 16px; }
+  }
+</style>
+
+<div class="locations-page">
+
+  <!-- Hero -->
+  <div class="locations-hero">
+    <div class="hero-eyebrow">Find Us Near You</div>
+    <h1>Our Store <em>Locations</em></h1>
+    <p class="hero-sub">Visit us in person — our team is ready to help you find exactly what you're looking for.</p>
+
+    {% if locations %}
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">{{ locations|length }}</span>
+        <span class="stat-label">Locations</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">7</span>
+        <span class="stat-label">Days a week</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">★ 4.9</span>
+        <span class="stat-label">Avg. Rating</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-wrapper">
+      <span class="search-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+      </span>
+      <input class="search-input" type="text" placeholder="Search by city, address, or store name…" id="locSearch" oninput="filterLocations()">
+      <button class="search-btn">Search</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  {% if locations %}
+  <div class="filter-section">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" onclick="setFilter('all', this)">All Stores</button>
+    <button class="filter-btn" onclick="setFilter('map', this)">Has Map</button>
+    <button class="filter-btn" onclick="setFilter('email', this)">Has Email</button>
+  </div>
+  {% endif %}
+
+  <!-- Grid -->
+  {% if locations %}
+  <div class="locations-grid" id="locationsGrid">
+
+    {% for location in locations %}
+    <div class="loc-card"
+         data-name="{{ location.name|lower }}"
+         data-address="{{ location.address|lower }}"
+         data-has-map="{% if location.iframe_url %}true{% else %}false{% endif %}"
+         data-has-email="{% if location.email %}true{% else %}false{% endif %}">
+
+      <!-- Map -->
+      <div class="loc-map">
+        {% if location.iframe_url %}
+          <iframe
+            src="{{ location.iframe_url }}"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Map for {{ location.name }}"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          </iframe>
+          <div class="map-error-msg">
+            <svg width="28" height="28" fill="none" stroke="#b8b0a0" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+              <circle cx="12" cy="9" r="2.5"/>
+            </svg>
+            Map unavailable
+          </div>
+        {% else %}
+          <div class="map-unavailable">
+            <svg width="36" height="36" fill="none" stroke="#b8b0a0" stroke-width="1.2" viewBox="0 0 24 24">
+              <polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21"/>
+              <line x1="9" y1="3" x2="9" y2="18"/>
+              <line x1="15" y1="6" x2="15" y2="21"/>
+            </svg>
+            Map not available
+          </div>
+        {% endif %}
+        <div class="loc-badge">Store #{{ forloop.counter }}</div>
+      </div>
+
+      <!-- Body -->
+      <div class="loc-body">
+        <div class="loc-header">
+          <h2 class="loc-name">{{ location.name }}</h2>
+          <span class="open-indicator">Open</span>
+        </div>
+
+        <div class="loc-details">
+
+          <div class="detail-row">
+            <div class="detail-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                <circle cx="12" cy="9" r="2.5"/>
+              </svg>
+            </div>
+            <div class="detail-text">
+              <span class="detail-label">Address</span>
+              <span class="detail-value">{{ location.address }}</span>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.63 12 19.79 19.79 0 0 1 1.09 3.18 2 2 0 0 1 3.07 1H6.1a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div class="detail-text">
+              <span class="detail-label">Phone</span>
+              <span class="detail-value">
+                <a href="tel:{{ location.phone }}">{{ location.phone }}</a>
+              </span>
+            </div>
+          </div>
+
+          {% if location.email %}
+          <div class="detail-row">
+            <div class="detail-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div class="detail-text">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">
+                <a href="mailto:{{ location.email }}">{{ location.email }}</a>
+              </span>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="detail-row">
+            <div class="detail-icon">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+            </div>
+            <div class="detail-text">
+              <span class="detail-label">Working Hours</span>
+              <span class="detail-value">{{ location.working_hours|default:"Hours not specified" }}</span>
+            </div>
+          </div>
+
+        </div><!-- /loc-details -->
+
+        <hr class="loc-divider">
+
+        <div class="loc-actions">
+          <a class="btn-primary"
+             href="https://www.google.com/maps/search/?api=1&query={{ location.address|urlencode }}"
+             target="_blank" rel="noopener">
+            <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="3,11 22,2 13,21 11,13"/>
+            </svg>
+            Get Directions
+          </a>
+          {% if location.phone %}
+          <a class="btn-secondary" href="tel:{{ location.phone }}">
+            <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.63 12 19.79 19.79 0 0 1 1.09 3.18 2 2 0 0 1 3.07 1H6.1a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Call Now
+          </a>
+          {% endif %}
+        </div>
+
+      </div><!-- /loc-body -->
+    </div><!-- /loc-card -->
+    {% endfor %}
+
+  </div><!-- /locations-grid -->
+
+  <!-- Empty state after filter -->
+  <div id="noResults" style="display:none;" class="empty-state">
+    <div class="empty-icon">
+      <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        <line x1="8" y1="11" x2="14" y2="11"/>
+      </svg>
+    </div>
+    <h2>No matches found</h2>
+    <p>Try a different search term or clear your filters to see all locations.</p>
+  </div>
+
+  {% else %}
+  <!-- Empty state (no locations at all) -->
+  <div class="empty-state">
+    <div class="empty-icon">
+      <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+        <circle cx="12" cy="9" r="2.5"/>
+      </svg>
+    </div>
+    <h2>No locations yet</h2>
+    <p>We're expanding! Check back soon for store locations near you.</p>
+  </div>
+  {% endif %}
+
+</div><!-- /locations-page -->
+
+<script>
+  let activeFilter = 'all';
+
+  function filterLocations() {
+    const q = document.getElementById('locSearch').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.loc-card');
+    let visible = 0;
+
+    cards.forEach(card => {
+      const matchSearch = !q ||
+        card.dataset.name.includes(q) ||
+        card.dataset.address.includes(q);
+
+      const matchFilter =
+        activeFilter === 'all' ||
+        (activeFilter === 'map'   && card.dataset.hasMap   === 'true') ||
+        (activeFilter === 'email' && card.dataset.hasEmail === 'true');
+
+      const show = matchSearch && matchFilter;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    const noRes = document.getElementById('noResults');
+    if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  function setFilter(type, btn) {
+    activeFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterLocations();
+  }
+</script>
+
+{% endblock %}

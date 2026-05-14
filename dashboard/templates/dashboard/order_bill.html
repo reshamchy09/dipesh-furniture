@@ -1,0 +1,884 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice — {{ order.order_number }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink:       #0f0e0c;
+            --ink-soft:  #5a5751;
+            --ink-mute:  #9e9a91;
+            --accent:    #1a5c8a;
+            --accent-lt: #d0e8f7;
+            --accent-dk: #0e3d5e;
+            --cream:     #faf8f3;
+            --cream-mid: #f2efe7;
+            --rule:      #e4e0d6;
+            --red:       #b83232;
+            --green-bg:  #e8f4ec;
+            --green-fg:  #1e6b3a;
+            --white:     #ffffff;
+            --shadow:    0 2px 4px rgba(15,14,12,0.04), 0 8px 24px rgba(15,14,12,0.08), 0 32px 64px rgba(15,14,12,0.06);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #dde6ed;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(26,92,138,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(15,14,12,0.06) 0%, transparent 60%);
+            min-height: 100vh;
+            padding: 48px 20px 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ── ACTION BAR ── */
+        .action-bar {
+            width: 900px;
+            max-width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 20px;
+            border-radius: 6px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+            text-transform: uppercase;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-print {
+            background: var(--white);
+            color: var(--ink);
+            border: 1.5px solid var(--rule);
+        }
+        .btn-download {
+            background: var(--accent);
+            color: var(--white);
+        }
+        .btn svg { flex-shrink: 0; }
+
+        /* ── INVOICE WRAP ── */
+        .invoice-wrap {
+            width: 900px;
+            max-width: 100%;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            background: linear-gradient(135deg, var(--accent-dk) 0%, var(--accent) 60%, #2276aa 100%);
+            padding: 32px 44px 30px;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 20px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            pointer-events: none;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -50px; left: 35%;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            pointer-events: none;
+        }
+
+        .header-left { position: relative; z-index: 1; }
+
+        .invoice-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 40px;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+        .invoice-label span { color: #7ec8f0; }
+
+        .invoice-ids {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .invoice-ids .id-chip {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 0.5px;
+        }
+        .invoice-ids .id-chip strong {
+            color: #7ec8f0;
+            font-weight: 600;
+        }
+        .invoice-ids .sep {
+            width: 3px; height: 3px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* QR blocks in header */
+        .header-qr-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            position: relative;
+            z-index: 1;
+        }
+        .header-qr-block img {
+            width: 76px; height: 76px;
+            background: var(--white);
+            padding: 5px;
+            border-radius: 6px;
+            display: block;
+        }
+        .header-qr-label {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* ── META STRIP ── */
+        .meta-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            background: var(--cream);
+            border-bottom: 1px solid var(--rule);
+        }
+        .meta-cell {
+            padding: 13px 28px;
+            border-right: 1px solid var(--rule);
+        }
+        .meta-cell:last-child { border-right: none; }
+        .meta-lbl {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 4px;
+        }
+        .meta-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .status-pill {
+            display: inline-block;
+            background: var(--green-bg);
+            color: var(--green-fg);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        /* ── TWO-COL PARTY ── */
+        .party-row {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            border-bottom: 1px solid var(--rule);
+        }
+        .party-col { padding: 24px 44px; }
+        .v-rule { background: var(--rule); }
+
+        .party-heading {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .party-heading::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--accent-lt);
+        }
+
+        .party-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 9px;
+        }
+        .party-detail {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            line-height: 1.85;
+        }
+        .party-detail .detail-row {
+            display: flex;
+            gap: 6px;
+        }
+        .party-detail .detail-lbl {
+            color: var(--ink-mute);
+            min-width: 58px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding-top: 1px;
+        }
+        .party-detail .detail-val {
+            color: var(--ink-soft);
+            font-size: 12.5px;
+        }
+
+        /* ── ITEMS TABLE ── */
+        .table-section { padding: 26px 44px 0; }
+
+        .section-heading {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-heading::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--accent-lt);
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .items-table thead tr {
+            border-bottom: 2px solid var(--ink);
+        }
+        .items-table th {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--ink-mute);
+            padding: 0 0 10px;
+            text-align: left;
+        }
+        .items-table th:not(:first-child) { text-align: right; }
+
+        .items-table tbody tr {
+            border-bottom: 1px solid var(--rule);
+            transition: background 0.12s;
+        }
+        .items-table tbody tr:last-child { border-bottom: none; }
+        .items-table tbody tr:hover { background: var(--cream); }
+
+        .items-table td {
+            padding: 11px 0;
+            font-size: 13px;
+            color: var(--ink);
+            vertical-align: middle;
+        }
+        .items-table td:not(:first-child) { text-align: right; }
+
+        .td-name { font-weight: 500; }
+        .td-qty {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: var(--ink-soft);
+        }
+        .td-price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: var(--ink-soft);
+        }
+        .td-total {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .row-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px; height: 20px;
+            background: var(--cream-mid);
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--ink-mute);
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .td-name-inner {
+            display: flex;
+            align-items: center;
+        }
+
+        /* ── TOTALS ── */
+        .totals-section {
+            padding: 16px 44px 28px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .totals-box { width: 340px; }
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 4px 0;
+        }
+        .totals-lbl { font-size: 12.5px; color: var(--ink-soft); }
+        .totals-val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .totals-row.discount .totals-lbl { color: var(--red); }
+        .totals-row.discount .totals-val { color: var(--red); }
+
+        .totals-divider { height: 1px; background: var(--rule); margin: 5px 0; }
+        .totals-divider.dashed { background: none; border-top: 1px dashed var(--rule); }
+        .totals-divider.bold { height: 2px; background: var(--ink); margin: 8px 0; }
+
+        .totals-row.taxable .totals-lbl { font-weight: 700; color: var(--ink); font-size: 13px; }
+        .totals-row.taxable .totals-val { font-weight: 700; color: var(--ink); }
+
+        .grand-row { padding: 12px 0 4px; }
+        .grand-lbl {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .grand-sub {
+            font-size: 10px;
+            font-weight: 400;
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: var(--ink-mute);
+            display: block;
+            margin-top: 1px;
+        }
+        .grand-val {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -0.5px;
+        }
+        .tax-note {
+            text-align: right;
+            font-size: 10.5px;
+            color: var(--ink-mute);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* ── PAYMENT ── */
+        .payment-section {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            border-top: 1px solid var(--rule);
+            background: var(--cream);
+        }
+        .payment-col { padding: 20px 44px; }
+        .payment-col.centered {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .payment-row-item {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+        .payment-row-item:last-child { margin-bottom: 0; }
+        .pay-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--ink-mute);
+            min-width: 90px;
+            padding-top: 1px;
+        }
+        .pay-val { font-size: 13px; font-weight: 500; color: var(--ink); }
+
+        .bill-qr-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .bill-qr-wrap img {
+            width: 90px; height: 90px;
+            border-radius: 6px;
+            padding: 6px;
+            background: var(--white);
+            border: 1px solid var(--rule);
+            display: block;
+        }
+        .bill-qr-label {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .bill-qr-hint {
+            font-size: 10px;
+            color: var(--ink-mute);
+            text-align: center;
+            max-width: 100px;
+            line-height: 1.45;
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            background: linear-gradient(135deg, var(--accent-dk) 0%, var(--accent) 100%);
+            padding: 16px 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .footer-msg {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+        .footer-msg strong { color: #7ec8f0; font-weight: 600; }
+
+        .footer-center {
+            font-size: 11.5px;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 0.3px;
+        }
+        .footer-center a {
+            color: rgba(255,255,255,0.55);
+            text-decoration: none;
+        }
+        .footer-center a:hover { color: #7ec8f0; }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 13px;
+            color: rgba(255,255,255,0.18);
+            letter-spacing: 0.5px;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 960px) {
+            body { padding: 24px 12px 60px; }
+            .invoice-wrap, .action-bar { width: 100%; }
+        }
+
+        @media (max-width: 680px) {
+            .header {
+                grid-template-columns: 1fr auto;
+                padding: 22px 20px 20px;
+                gap: 14px;
+            }
+            /* stack the two QR blocks vertically on the right */
+            .header-qr-block img { width: 60px; height: 60px; }
+            .invoice-label { font-size: 30px; }
+
+            .meta-strip { grid-template-columns: 1fr 1fr; }
+            .meta-cell:last-child { grid-column: span 2; border-right: none; border-top: 1px solid var(--rule); }
+
+            .party-row { grid-template-columns: 1fr; }
+            .v-rule { display: none; }
+            .party-col { padding: 18px 20px; }
+            .party-col:first-child { border-bottom: 1px solid var(--rule); }
+
+            .table-section { padding: 18px 20px 0; }
+            .items-table th, .items-table td { font-size: 11.5px; }
+            .items-table th:nth-child(3),
+            .items-table td:nth-child(3) { display: none; } /* hide unit price on small screens */
+
+            .totals-section { padding: 14px 20px 22px; }
+            .totals-box { width: 100%; }
+
+            .payment-section { grid-template-columns: 1fr; }
+            .payment-section .v-rule { display: none; }
+            .payment-col { padding: 18px 20px; }
+            .payment-col.centered { flex-direction: row; justify-content: center; }
+
+            .footer { padding: 14px 20px; flex-direction: column; align-items: flex-start; gap: 4px; }
+            .footer-brand { display: none; }
+
+            .meta-cell { padding: 12px 16px; }
+        }
+
+        @media (max-width: 420px) {
+            .header { grid-template-columns: 1fr; }
+            .header-qr-block { flex-direction: row; justify-content: flex-start; }
+            .invoice-label { font-size: 28px; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .btn { justify-content: center; }
+        }
+
+        /* ── PRINT ── */
+        @media print {
+            @page {
+                size: A4;
+                margin: 8mm 8mm 8mm 8mm;
+            }
+
+            html, body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .action-bar { display: none !important; }
+
+            .invoice-wrap {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                animation: none !important;
+                width: 100% !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            /* Force everything onto a single page */
+            .header, .meta-strip, .party-row,
+            .table-section, .totals-section,
+            .payment-section, .footer {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            /* Tighten spacing for print */
+            .header { padding: 18px 28px 16px !important; }
+            .party-col { padding: 14px 28px !important; }
+            .table-section { padding: 14px 28px 0 !important; }
+            .totals-section { padding: 10px 28px 16px !important; }
+            .payment-col { padding: 12px 28px !important; }
+            .footer { padding: 10px 28px !important; }
+
+            .invoice-label { font-size: 32px !important; }
+            .grand-val { font-size: 20px !important; }
+            .items-table td { padding: 8px 0 !important; font-size: 12px !important; }
+
+            /* Keep header & footer colors */
+            .header { background: var(--accent) !important; }
+            .footer { background: var(--accent-dk) !important; }
+            .items-table tbody tr:hover { background: none; }
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .invoice-wrap { animation: fadeUp 0.4s ease both; }
+        .action-bar   { animation: fadeUp 0.3s ease both; }
+    </style>
+</head>
+
+<body>
+
+    <!-- ACTION BAR -->
+    <div class="action-bar" id="actionBar">
+        <button class="btn btn-print" onclick="window.print()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print
+        </button>
+        <button class="btn btn-download" onclick="downloadImage()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Image
+        </button>
+    </div>
+
+    <div class="invoice-wrap" id="invoiceWrap">
+
+        <!-- HEADER -->
+        <div class="header">
+            <!-- Left: Invoice title + IDs -->
+            <div class="header-left">
+                <div class="invoice-label">In<span>voice</span></div>
+                <div class="invoice-ids">
+                    <div class="id-chip">No. <strong>INV-{{ order.order_number }}</strong></div>
+                    <div class="sep"></div>
+                    <div class="id-chip">Order <strong>#{{ order.order_number }}</strong></div>
+                </div>
+            </div>
+
+            <!-- Shop QR -->
+            {% if shop.shop_qr_code %}
+            <div class="header-qr-block">
+                <img src="{{ shop.shop_qr_code.url }}" alt="Shop QR">
+                <span class="header-qr-label">Shop</span>
+            </div>
+            {% endif %}
+
+            <!-- Bill QR (moved to header) -->
+            {% if bill_qr %}
+            <div class="header-qr-block">
+                <img src="{{ bill_qr }}" alt="Bill QR">
+                <span class="header-qr-label">Scan Bill</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- META STRIP -->
+        <div class="meta-strip">
+            <div class="meta-cell">
+                <div class="meta-lbl">Sale Date</div>
+                <div class="meta-val">{{ order.created_at|date:"Y-m-d H:i" }}</div>
+            </div>
+            <div class="meta-cell">
+                <div class="meta-lbl">Issue Date</div>
+                <div class="meta-val">{% now "Y-m-d H:i" %}</div>
+            </div>
+            <div class="meta-cell">
+                <div class="meta-lbl">Status</div>
+                <div class="meta-val">
+                    <span class="status-pill">{{ order.status|title }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARTY ROW -->
+        <div class="party-row">
+            <div class="party-col">
+                <div class="party-heading">From</div>
+                <div class="party-name">{{ shop.shop_name|default:"—" }}</div>
+                <div class="party-detail">
+                    <div class="detail-row"><span class="detail-lbl">Address</span><span class="detail-val">{{ shop.physical_address|default:"—" }}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Email</span><span class="detail-val">{{ shop.email|default:"—" }}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Phone</span><span class="detail-val">{{ shop.contact_number|default:"—" }}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">PAN</span><span class="detail-val">{{ shop.pan_number|default:"—" }}</span></div>
+                </div>
+            </div>
+
+            <div class="v-rule"></div>
+
+            <div class="party-col">
+                <div class="party-heading">Bill To</div>
+                <div class="party-name">{{ order.first_name }} {{ order.last_name }}</div>
+                <div class="party-detail">
+                    <div class="detail-row"><span class="detail-lbl">Email</span><span class="detail-val">{{ order.email }}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Phone</span><span class="detail-val">{{ order.phone }}</span></div>
+                    <div class="detail-row"><span class="detail-lbl">Address</span><span class="detail-val">{{ order.address }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ITEMS TABLE -->
+        <div class="table-section">
+            <div class="section-heading">Order Items</div>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th style="width:45%">Product</th>
+                        <th style="width:10%">Qty</th>
+                        <th style="width:22%">Unit Price</th>
+                        <th style="width:23%">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in order_items %}
+                    <tr>
+                        <td class="td-name">
+                            <div class="td-name-inner">
+                                <span class="row-num">{{ forloop.counter }}</span>
+                                {{ row.item.product.name }}
+                            </div>
+                        </td>
+                        <td class="td-qty">{{ row.item.quantity }}</td>
+                        <td class="td-price">Rs. {{ row.item.price }}</td>
+                        <td class="td-total">Rs. {{ row.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TOTALS -->
+        <div class="totals-section">
+            <div class="totals-box">
+                <div class="totals-row">
+                    <span class="totals-lbl">Subtotal</span>
+                    <span class="totals-val">Rs. {{ subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="totals-row discount">
+                    <span class="totals-lbl">Discount</span>
+                    <span class="totals-val">− Rs. {{ discount|floatformat:2 }}</span>
+                </div>
+                <div class="totals-divider dashed"></div>
+                <div class="totals-row taxable">
+                    <span class="totals-lbl">Taxable Amount</span>
+                    <span class="totals-val">Rs. {{ taxable_amount|floatformat:2 }}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="totals-lbl">VAT (13%)</span>
+                    <span class="totals-val">Rs. {{ vat_amount|floatformat:2 }}</span>
+                </div>
+                <div class="totals-row">
+                    <span class="totals-lbl">Delivery Charge</span>
+                    <span class="totals-val">Rs. {{ delivery_charge|floatformat:2 }}</span>
+                </div>
+                <div class="totals-divider bold"></div>
+                <div class="totals-row grand-row" style="justify-content:space-between;align-items:flex-end;">
+                    <div class="grand-lbl">
+                        Grand Total
+                        <span class="grand-sub">VAT inclusive</span>
+                    </div>
+                    <div class="grand-val">Rs. {{ grand_total|floatformat:2 }}</div>
+                </div>
+                <div class="tax-note">Tax included: Rs. {{ vat_amount|floatformat:2 }}</div>
+            </div>
+        </div>
+
+        <!-- PAYMENT (Bank QR stays here, Bill QR moved to header) -->
+        <div class="payment-section">
+            <div class="payment-col">
+                <div class="party-heading">Payment Info</div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">Mode</span>
+                    <span class="pay-val">Cash / Bank Transfer</span>
+                </div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">Bank</span>
+                    <span class="pay-val">{{ shop.bank_name|default:"—" }}</span>
+                </div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">Account No.</span>
+                    <span class="pay-val">{{ shop.bank_account_number|default:"—" }}</span>
+                </div>
+                <div class="payment-row-item">
+                    <span class="pay-lbl">PAN No.</span>
+                    <span class="pay-val">{{ shop.pan_number|default:"—" }}</span>
+                </div>
+            </div>
+
+            <div class="v-rule"></div>
+
+            <div class="payment-col centered">
+                {% if shop.bank_qr_code %}
+                <div class="bill-qr-wrap">
+                    <div class="bill-qr-label">Bank QR</div>
+                    <img src="{{ shop.bank_qr_code.url }}" alt="Bank QR">
+                </div>
+                {% endif %}
+
+                {% if not shop.bank_qr_code %}
+                <span style="font-size:12px;color:var(--ink-mute);">Not available</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <div class="footer-msg">
+                Thank you for shopping with <strong>{{ shop.shop_name|default:"our store" }}</strong> ❤️
+            </div>
+            <div class="footer-center">
+                <a href="{{ shop.website_url|default:'#' }}" target="_blank">
+                    {{ shop.website_url|default:"www.yourshop.com" }}
+                </a>
+            </div>
+            <div class="footer-brand">{{ shop.shop_name|default:"" }}</div>
+        </div>
+
+    </div><!-- /invoice-wrap -->
+
+    <!-- html2canvas for download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        async function downloadImage() {
+            const btn = document.querySelector('.btn-download');
+            const bar = document.getElementById('actionBar');
+
+            btn.textContent = 'Generating…';
+            btn.disabled = true;
+            bar.style.visibility = 'hidden';
+
+            try {
+                const canvas = await html2canvas(document.getElementById('invoiceWrap'), {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                });
+                const link = document.createElement('a');
+                link.download = 'invoice-{{ order.order_number }}.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (e) {
+                alert('Download failed. Try printing instead.');
+            } finally {
+                bar.style.visibility = 'visible';
+                btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Image`;
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,460 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.checkout-box {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.08);
+}
+
+.summary-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.08);
+}
+
+</style>
+
+<div class="container my-5">
+
+    <h1 class="mb-4">Checkout</h1>
+
+    {% if cart_items %}
+
+    <div class="row">
+
+        <!-- ================= LEFT SIDE ================= -->
+        <div class="col-md-8 mb-4">
+
+            <div class="checkout-box">
+
+                <form method="POST" id="checkoutForm">
+
+                    {% csrf_token %}
+
+                    <!-- FIRST NAME -->
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+
+                        <input type="text"
+                               class="form-control"
+                               name="first_name"
+                               id="first_name"
+                               required>
+                    </div>
+
+                    <!-- LAST NAME -->
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+
+                        <input type="text"
+                               class="form-control"
+                               name="last_name"
+                               id="last_name"
+                               required>
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+
+                        <input type="email"
+                               class="form-control"
+                               name="email"
+                               id="email"
+                               value="{{ request.user.email }}"
+                               required>
+                    </div>
+
+                    <!-- PHONE -->
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+
+                        <input type="text"
+                               class="form-control"
+                               name="phone"
+                               id="phone"
+                               required>
+                    </div>
+
+                    <!-- ADDRESS -->
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+
+                        <textarea class="form-control"
+                                  name="address"
+                                  id="address"
+                                  rows="3"
+                                  required></textarea>
+                    </div>
+
+                    <!-- CITY -->
+                    <div class="mb-3">
+                        <label class="form-label">City</label>
+
+                        <input type="text"
+                               class="form-control"
+                               name="city"
+                               id="city"
+                               required>
+                    </div>
+
+                    <!-- POSTAL -->
+                    <div class="mb-3">
+                        <label class="form-label">Postal Code</label>
+
+                        <input type="text"
+                               class="form-control"
+                               name="postal_code"
+                               id="postal_code"
+                               required>
+                    </div>
+
+                    <!-- DELIVERY LOCATION -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Delivery Location
+                        </label>
+
+                        <select name="delivery_location"
+                                id="delivery_location"
+                                class="form-control"
+                                onchange="updateTotal()"
+                                required>
+
+                            <option value="">
+                                Select Delivery Location
+                            </option>
+
+                            {% for loc in locations %}
+
+                                <option value="{{ loc.id }}"
+                                        data-charge="{{ loc.delivery_charge }}">
+
+                                    {{ loc.name }} (Rs {{ loc.delivery_charge }})
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- GPS -->
+                    <div class="mb-3">
+
+                        <button type="button"
+                                id="locationBtn"
+                                class="btn btn-info"
+                                onclick="getLocation()">
+
+                            📍 Send Current Location
+
+                        </button>
+
+                        <p id="locationStatus"
+                           class="mt-2 text-muted">
+                        </p>
+
+                        <input type="hidden"
+                               name="latitude"
+                               id="latitude"
+                               required>
+
+                        <input type="hidden"
+                               name="longitude"
+                               id="longitude"
+                               required>
+
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <button type="submit"
+                            class="btn btn-primary w-100"
+                            id="placeOrderBtn">
+
+                        Place Order
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- ================= RIGHT SIDE ================= -->
+        <div class="col-md-4">
+
+            <div class="summary-box">
+
+                <h3 class="mb-4">Order Summary</h3>
+
+                <table class="table">
+
+                    <tbody>
+
+                    {% for item in cart_items %}
+
+                        <tr>
+
+                            <td>
+                                {{ item.product.name }}
+                            </td>
+
+                            <td>
+                                {{ item.quantity }} × Rs {{ item.product.get_price }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <hr>
+
+                <h5>
+                    Subtotal:
+                    Rs <span id="subtotal">{{ total }}</span>
+                </h5>
+
+                <h5>
+                    Delivery:
+                    Rs <span id="deliveryCharge">0.00</span>
+                </h5>
+
+                <h5>
+                    VAT (13%):
+                    Rs <span id="vatAmount">0.00</span>
+                </h5>
+
+                <hr>
+
+                <h4>
+                    Grand Total:
+                    Rs <span id="grandTotal">{{ total }}</span>
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-warning">
+            Your cart is empty.
+        </div>
+
+        <a href="{% url 'product_list' %}"
+           class="btn btn-primary">
+
+            Continue Shopping
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+
+/* ================= GPS LOCATION ================= */
+
+function getLocation() {
+
+    const status = document.getElementById("locationStatus");
+    const btn = document.getElementById("locationBtn");
+
+    if (!navigator.geolocation) {
+
+        status.innerHTML = "Geolocation is not supported.";
+        return;
+    }
+
+    btn.disabled = true;
+
+    btn.innerHTML = `
+        <span class="spinner"></span>
+        Getting location...
+    `;
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            document.getElementById("latitude").value =
+                position.coords.latitude;
+
+            document.getElementById("longitude").value =
+                position.coords.longitude;
+
+            status.innerHTML =
+                "Location captured successfully ✔";
+
+            btn.disabled = false;
+
+            btn.innerHTML =
+                "📍 Send Current Location";
+        },
+
+        function(error) {
+
+            status.innerHTML =
+                "Failed to get location ❌";
+
+            btn.disabled = false;
+
+            btn.innerHTML =
+                "📍 Send Current Location";
+        }
+
+    );
+
+}
+
+/* ================= PRICE UPDATE ================= */
+
+function updateTotal() {
+
+    let subtotal =
+        parseFloat("{{ total }}") || 0;
+
+    let select =
+        document.getElementById("delivery_location");
+
+    let selectedOption =
+        select.options[select.selectedIndex];
+
+    let delivery =
+        parseFloat(selectedOption.dataset.charge) || 0;
+
+    // VAT ONLY ON PRODUCT PRICE
+    let vat = subtotal * 0.13;
+
+    let grand =
+        subtotal + vat + delivery;
+
+    document.getElementById("deliveryCharge").innerText =
+        delivery.toFixed(2);
+
+    document.getElementById("vatAmount").innerText =
+        vat.toFixed(2);
+
+    document.getElementById("grandTotal").innerText =
+        grand.toFixed(2);
+
+}
+
+/* ================= FORM VALIDATION ================= */
+
+document.getElementById("checkoutForm")
+.addEventListener("submit", function(e) {
+
+    let firstName =
+        document.getElementById("first_name").value.trim();
+
+    let lastName =
+        document.getElementById("last_name").value.trim();
+
+    let email =
+        document.getElementById("email").value.trim();
+
+    let phone =
+        document.getElementById("phone").value.trim();
+
+    let address =
+        document.getElementById("address").value.trim();
+
+    let city =
+        document.getElementById("city").value.trim();
+
+    let postal =
+        document.getElementById("postal_code").value.trim();
+
+    let delivery =
+        document.getElementById("delivery_location").value;
+
+    let lat =
+        document.getElementById("latitude").value;
+
+    let lng =
+        document.getElementById("longitude").value;
+
+    // VALIDATION
+    if (
+        !firstName ||
+        !lastName ||
+        !email ||
+        !phone ||
+        !address ||
+        !city ||
+        !postal
+    ) {
+
+        alert("Please fill all fields.");
+
+        e.preventDefault();
+        return;
+    }
+
+    if (!delivery) {
+
+        alert("Please select delivery location.");
+
+        e.preventDefault();
+        return;
+    }
+
+    if (!lat || !lng) {
+
+        alert("Please send your current location.");
+
+        e.preventDefault();
+        return;
+    }
+
+    // BUTTON LOADING
+    const btn =
+        document.getElementById("placeOrderBtn");
+
+    btn.disabled = true;
+
+    btn.innerHTML = `
+        <span class="spinner"></span>
+        Placing Order...
+    `;
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,382 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}📊 Dashboard{% endblock %}
+
+{% block extra_css %}
+    .welcome-card {
+        background: linear-gradient(135deg, #1a1e2a 0%, #13161e 100%);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 0.5s ease both;
+    }
+
+    .welcome-card::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -40px;
+        width: 240px; height: 240px;
+        background: radial-gradient(circle, rgba(110,231,183,0.12) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .welcome-card::after {
+        content: '';
+        position: absolute;
+        bottom: -80px; right: 120px;
+        width: 200px; height: 200px;
+        background: radial-gradient(circle, rgba(129,140,248,0.1) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .welcome-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 6px;
+    }
+
+    .welcome-title {
+        font-size: 26px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+    }
+
+    .welcome-title span {
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .welcome-sub {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .welcome-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 14px;
+        padding: 6px 12px;
+        background: rgba(110,231,183,0.1);
+        border: 1px solid rgba(110,231,183,0.2);
+        border-radius: 20px;
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .pulse {
+        width: 7px; height: 7px;
+        background: var(--accent);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ─── Stat Cards ────────────────────────────────── */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.2s, transform 0.2s;
+        cursor: default;
+    }
+
+    .stat-card:hover {
+        border-color: rgba(255,255,255,0.12);
+        transform: translateY(-2px);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .stat-card.green::before  { background: linear-gradient(90deg, var(--accent), transparent); }
+    .stat-card.purple::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+    .stat-card.pink::before   { background: linear-gradient(90deg, var(--accent3), transparent); }
+    .stat-card.orange::before { background: linear-gradient(90deg, #fb923c, transparent); }
+
+    .stat-icon  { font-size: 22px; margin-bottom: 14px; }
+
+    .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 6px;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: #fff;
+        font-family: 'Space Mono', monospace;
+        line-height: 1;
+    }
+
+    .stat-change {
+        margin-top: 10px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .stat-change.up   { color: var(--accent); }
+    .stat-change.down { color: #f87171; }
+
+    /* ─── Bottom Grid ───────────────────────────────── */
+    .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+        .bottom-grid { grid-template-columns: 1fr; }
+        .stats-grid  { grid-template-columns: 1fr 1fr; }
+    }
+
+    .panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .panel-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .panel-action {
+        font-size: 12px;
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* Activity */
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+    }
+
+    .activity-text { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+    .activity-text b { color: #fff; font-weight: 600; }
+    .activity-time  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .qa-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 16px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+    .qa-btn:hover {
+        background: var(--surface);
+        border-color: rgba(255,255,255,0.12);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .qa-icon { font-size: 22px; }
+
+    /* Entrance animations */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-card:nth-child(1) { animation: fadeUp 0.5s 0.08s ease both; }
+    .stat-card:nth-child(2) { animation: fadeUp 0.5s 0.16s ease both; }
+    .stat-card:nth-child(3) { animation: fadeUp 0.5s 0.24s ease both; }
+    .stat-card:nth-child(4) { animation: fadeUp 0.5s 0.32s ease both; }
+    .panel                  { animation: fadeUp 0.5s 0.36s ease both; }
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Welcome Card -->
+<div class="welcome-card">
+    <div class="welcome-label">Welcome back</div>
+    <div class="welcome-title">Hello, <span>{{ username }}</span> 👋</div>
+    <div class="welcome-sub">Here's what's happening in your store today.</div>
+    <div class="welcome-badge">
+        <span class="pulse"></span> Live Dashboard
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+
+    <div class="stat-card green">
+        <div class="stat-icon">📦</div>
+        <div class="stat-label">Products</div>
+        <div class="stat-value">{{ product_count }}</div>
+        <div class="stat-change up">↑ Active listings</div>
+    </div>
+
+    <div class="stat-card purple">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Today's Sales</div>
+        <div class="stat-value">{{ today_sales }}</div>
+        <div class="stat-change up">↑ vs yesterday</div>
+    </div>
+
+    <div class="stat-card pink">
+        <div class="stat-icon">📉</div>
+        <div class="stat-label">Yesterday Sales</div>
+        <div class="stat-value">{{ yesterday_sales }}</div>
+        <div class="stat-change down">↓ Prior period</div>
+    </div>
+
+    <div class="stat-card orange">
+        <div class="stat-icon">🚚</div>
+        <div class="stat-label">Deliveries</div>
+        <div class="stat-value">{{ delivery_count }}</div>
+        <div class="stat-change up">↑ In transit</div>
+    </div>
+
+</div>
+
+<!-- Bottom Panels -->
+<div class="bottom-grid">
+
+    <!-- Recent Activity -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">⚡ Recent Activity</div>
+            <a href="#" class="panel-action">View all →</a>
+        </div>
+
+        <div class="activity-item">
+            <div class="activity-dot" style="background:var(--accent)"></div>
+            <div>
+                <div class="activity-text"><b>New order #1042</b> placed by customer</div>
+                <div class="activity-time">2 minutes ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-dot" style="background:var(--accent2)"></div>
+            <div>
+                <div class="activity-text"><b>Product "Alpine Trekker"</b> updated</div>
+                <div class="activity-time">18 minutes ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-dot" style="background:var(--accent3)"></div>
+            <div>
+                <div class="activity-text"><b>Delivery #87</b> marked as completed</div>
+                <div class="activity-time">1 hour ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-dot" style="background:#fb923c"></div>
+            <div>
+                <div class="activity-text"><b>New testimonial</b> submitted for review</div>
+                <div class="activity-time">3 hours ago</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">🚀 Quick Actions</div>
+        </div>
+        <div class="quick-actions">
+            <a class="qa-btn" href="{% url 'product_list' %}">
+                <span class="qa-icon">➕</span> Add Product
+            </a>
+            <a class="qa-btn" href="{% url 'order_list' %}">
+                <span class="qa-icon">📋</span> View Orders
+            </a>
+            <a class="qa-btn" href="{% url 'sales_page' %}">
+                <span class="qa-icon">📈</span> Sales Report
+            </a>
+            <a class="qa-btn" href="{% url 'hero_slide_list' %}">
+                <span class="qa-icon">🖼</span> Edit Slides
+            </a>
+            <a class="qa-btn" href="{% url 'shop_location_list' %}">
+                <span class="qa-icon">📍</span> Locations
+            </a>
+            <a class="qa-btn" href="{% url 'faq_list' %}">
+                <span class="qa-icon">❓</span> Manage FAQs
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

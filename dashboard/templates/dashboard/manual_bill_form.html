@@ -1,0 +1,30 @@
+<h2>Manual Bill Generator - Order {{ order.order_number }}</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    <h3>Items</h3>
+    {{ item_formset.management_form }}
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Price</th>
+        </tr>
+
+        {% for form in item_formset %}
+        <tr>
+            <td>{{ form.product_name }}</td>
+            <td>{{ form.quantity }}</td>
+            <td>{{ form.price }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Extra Charges</h3>
+    {{ meta_form.as_p }}
+
+    <br>
+    <button type="submit">Generate Bill</button>
+</form>

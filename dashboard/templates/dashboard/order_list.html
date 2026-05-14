@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-4">
+
+    <h2>📦 Orders</h2>
+
+    <div class="card shadow p-3">
+
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Order No</th>
+                    <th>User</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for o in orders %}
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td><strong>{{ o.order_number }}</strong></td>
+
+                    <td>{{ o.user.username }}</td>
+
+                    <td>Rs. {{ o.total_amount }}</td>
+
+                    <td>
+                        {% if o.status == "pending" %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% elif o.status == "processing" %}
+                            <span class="badge bg-info">Processing</span>
+                        {% elif o.status == "shipped" %}
+                            <span class="badge bg-primary">Shipped</span>
+                        {% elif o.status == "delivered" %}
+                            <span class="badge bg-success">Delivered</span>
+                        {% else %}
+                            <span class="badge bg-danger">Cancelled</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ o.created_at|date:"Y-m-d H:i" }}</td>
+
+                    <td>
+
+                        <a href="{% url 'order_detail' o.id %}" class="btn btn-sm btn-primary">
+                            View
+                        </a>
+
+                        <form method="POST" action="{% url 'cancel_order' o.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Cancel this order?')">
+                                Cancel
+                            </button>
+                        </form>
+
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No orders found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

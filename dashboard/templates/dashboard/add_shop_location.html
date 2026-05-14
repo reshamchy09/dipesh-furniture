@@ -1,0 +1,459 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}🏪 Add Shop Location{% endblock %}
+
+{% block extra_css %}
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px; height: 36px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 16px;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+        background: var(--surface);
+        color: #fff;
+        border-color: rgba(255,255,255,0.12);
+    }
+
+    .page-header-text .page-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 3px;
+    }
+
+    .page-header-text h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    /* Two-column form layout */
+    .form-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 32px;
+        animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    .section-title {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent2);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-grid .span-2 { grid-column: span 2; }
+
+    @media (max-width: 680px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .span-2 { grid-column: span 1; }
+    }
+
+    .form-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 28px 0;
+    }
+
+    /* Field */
+    .field-group { display: flex; flex-direction: column; gap: 7px; }
+
+    .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+    }
+
+    .field-label .req { color: var(--accent3); margin-left: 2px; }
+
+    .field-input,
+    .field-textarea {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        font-size: 14px;
+        font-family: 'Sora', sans-serif;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder { color: var(--muted); }
+
+    .field-input:focus,
+    .field-textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(110,231,183,0.08);
+    }
+
+    .field-textarea {
+        resize: vertical;
+        min-height: 96px;
+        line-height: 1.6;
+    }
+
+    .field-hint {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    /* Input with icon prefix */
+    .input-icon-wrap {
+        position: relative;
+    }
+
+    .input-icon-wrap .input-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    .input-icon-wrap .field-input {
+        padding-left: 38px;
+    }
+
+    /* Map preview */
+    .map-preview {
+        display: none;
+        margin-top: 12px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        height: 220px;
+    }
+
+    .map-preview iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+    }
+
+    /* Toggle Switch */
+    .toggle-field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+    .toggle-field:hover { border-color: rgba(255,255,255,0.12); }
+
+    .toggle-label-wrap .toggle-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .toggle-label-wrap .toggle-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        cursor: pointer;
+        transition: background 0.3s, border-color 0.3s;
+    }
+
+    .toggle-track::before {
+        content: '';
+        position: absolute;
+        left: 3px; top: 50%;
+        transform: translateY(-50%);
+        width: 16px; height: 16px;
+        background: var(--muted);
+        border-radius: 50%;
+        transition: left 0.3s, background 0.3s;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+        background: rgba(110,231,183,0.15);
+        border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-track::before {
+        left: 22px;
+        background: var(--accent);
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 4px;
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 28px;
+        background: linear-gradient(135deg, var(--accent), #34d399);
+        color: #0d0f14;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-family: 'Sora', sans-serif;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn-save:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        font-family: 'Sora', sans-serif;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: var(--surface2);
+        color: #fff;
+        border-color: rgba(255,255,255,0.1);
+    }
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <a href="{% url 'shop_location_list' %}" class="back-btn" title="Back">←</a>
+    <div class="page-header-text">
+        <div class="page-label">Content</div>
+        <h2>🏪 Add Shop Location</h2>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="form-card">
+    <form method="POST" id="locationForm">
+        {% csrf_token %}
+
+        <!-- Section: Basic Info -->
+        <div class="section-title">📋 Basic Information</div>
+        <div class="form-grid">
+
+            <div class="field-group span-2">
+                <label class="field-label">Shop Name <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">🏪</span>
+                    <input
+                        type="text"
+                        name="name"
+                        class="field-input"
+                        placeholder="e.g. Downtown Branch"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="field-group span-2">
+                <label class="field-label">Address <span class="req">*</span></label>
+                <textarea
+                    name="address"
+                    class="field-textarea"
+                    placeholder="Full street address…"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Phone <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">📞</span>
+                    <input
+                        type="text"
+                        name="phone"
+                        class="field-input"
+                        placeholder="+977-XX-XXXXXXX"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Email</label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">✉️</span>
+                    <input
+                        type="email"
+                        name="email"
+                        class="field-input"
+                        placeholder="shop@example.com"
+                    >
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Section: Hours & Map -->
+        <div class="section-title">🗺 Location & Hours</div>
+        <div class="form-grid">
+
+            <div class="field-group">
+                <label class="field-label">Working Hours</label>
+                <textarea
+                    name="working_hours"
+                    class="field-textarea"
+                    placeholder="e.g. Mon–Fri: 9am–6pm&#10;Sat: 10am–4pm&#10;Sun: Closed"
+                    style="min-height: 108px;"
+                ></textarea>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Google Map Embed URL</label>
+                <input
+                    type="url"
+                    name="iframe_url"
+                    id="mapUrlInput"
+                    class="field-input"
+                    placeholder="https://maps.google.com/maps?..."
+                    oninput="previewMap()"
+                    style="margin-bottom: 8px;"
+                >
+                <div class="field-hint">Paste the iframe <code style="color:var(--accent2);font-size:11px;">src</code> from Google Maps → Share → Embed</div>
+                <div class="map-preview" id="mapPreview">
+                    <iframe id="mapFrame" src="" allowfullscreen loading="lazy"></iframe>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Section: Status -->
+        <div class="section-title">⚙️ Settings</div>
+
+        <label class="toggle-field" for="isActiveToggle">
+            <div class="toggle-label-wrap">
+                <div class="toggle-title">Active Location</div>
+                <div class="toggle-sub">Show this branch on the website</div>
+            </div>
+            <div class="toggle-switch">
+                <input type="checkbox" name="is_active" id="isActiveToggle" checked>
+                <span class="toggle-track"></span>
+            </div>
+        </label>
+
+        <div class="form-divider"></div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn-save">💾 Save Location</button>
+            <a href="{% url 'shop_location_list' %}" class="btn-cancel">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    function previewMap() {
+        const url = document.getElementById('mapUrlInput').value.trim();
+        const preview = document.getElementById('mapPreview');
+        const frame   = document.getElementById('mapFrame');
+
+        if (url.startsWith('http')) {
+            frame.src = url;
+            preview.style.display = 'block';
+        } else {
+            preview.style.display = 'none';
+            frame.src = '';
+        }
+    }
+</script>
+{% endblock %}

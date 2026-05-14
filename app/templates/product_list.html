@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.product-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    background: #fff;
+    height: 100%;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.product-image-wrapper {
+    overflow: hidden;
+    position: relative;
+}
+
+.product-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    transition: 0.4s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.08);
+}
+
+.product-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.price {
+    font-size: 20px;
+    font-weight: bold;
+    color: #0d6efd;
+}
+
+.old-price {
+    text-decoration: line-through;
+    color: #888;
+    margin-left: 8px;
+}
+
+.search-box,
+.filter-select {
+    height: 50px;
+    border-radius: 10px;
+}
+
+.filter-btn {
+    height: 50px;
+    border-radius: 10px;
+    width: 100%;
+}
+
+.pagination .page-link {
+    border-radius: 8px;
+    margin: 0 3px;
+}
+</style>
+
+<div class="container my-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Furniture Collection</h1>
+        <p class="text-muted">
+            Discover premium furniture for your home & office
+        </p>
+    </div>
+
+    <!-- Search & Filter -->
+    <form method="GET" class="mb-5">
+        <div class="row g-3">
+
+            <div class="col-md-5">
+                <input type="text"
+                       name="q"
+                       class="form-control search-box"
+                       placeholder="Search products..."
+                       value="{{ query|default_if_none:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <select name="category" class="form-control filter-select">
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+                    <option value="{{ category.slug }}"
+                        {% if selected_category == category.slug %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <select name="sort" class="form-control filter-select">
+                    <option value="">Sort By</option>
+
+                    <option value="price_low"
+                        {% if request.GET.sort == 'price_low' %}selected{% endif %}>
+                        Low to High
+                    </option>
+
+                    <option value="price_high"
+                        {% if request.GET.sort == 'price_high' %}selected{% endif %}>
+                        High to Low
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary filter-btn">
+                    Apply
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- Product Cards -->
+    <div class="row">
+
+        {% for product in products %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="product-card">
+
+                <!-- Clickable Image -->
+                <a href="{% url 'product_detail' product.slug %}" class="product-image-wrapper d-block">
+
+                    {% if product.images.first %}
+                    <img src="{{ product.images.first.thumbnail.url }}"
+                         class="product-image"
+                         alt="{{ product.images.first.alt_text|default:product.name }}">
+                    {% else %}
+                    <img src="https://via.placeholder.com/500x400"
+                         class="product-image"
+                         alt="No image">
+                    {% endif %}
+
+                </a>
+
+                <div class="p-4">
+
+                    <!-- Clickable Title -->
+                    <a href="{% url 'product_detail' product.slug %}"
+                       class="text-decoration-none text-dark">
+                        <h5 class="product-title">
+                            {{ product.name }}
+                        </h5>
+                    </a>
+
+                    <p class="text-muted small mb-3">
+                        {{ product.description|striptags|truncatewords:18 }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            {% if product.discount_price %}
+
+                            <span class="price">
+                                Rs {{ product.discount_price }}
+                            </span>
+
+                            <span class="old-price">
+                                Rs {{ product.price }}
+                            </span>
+
+                            {% else %}
+
+                            <span class="price">
+                                Rs {{ product.price }}
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+
+                        <a href="{% url 'product_detail' product.slug %}"
+                           class="btn btn-outline-primary w-100">
+                            View Details
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <div class="alert alert-warning">
+                No products found.
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Pagination -->
+    {% if products.has_other_pages %}
+
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+
+            {% if products.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                    Previous
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in products.paginator.page_range %}
+
+            <li class="page-item {% if products.number == num %}active{% endif %}">
+                <a class="page-link"
+                   href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                    {{ num }}
+                </a>
+            </li>
+
+            {% endfor %}
+
+            {% if products.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                    Next
+                </a>
+            </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

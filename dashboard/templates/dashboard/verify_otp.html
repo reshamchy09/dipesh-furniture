@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="max-width:420px;margin:60px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.12);text-align:center;">
+
+    <h2>🔐 OTP Verification</h2>
+
+    <p style="color:#666;font-size:14px;">
+        Enter the 6-digit OTP sent to your email
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="background:#ffe6e6;color:#d8000c;padding:10px;border-radius:6px;margin-bottom:10px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="otpForm">
+        {% csrf_token %}
+
+        <input type="text"
+               name="otp"
+               id="otpInput"
+               maxlength="6"
+               inputmode="numeric"
+               placeholder="------"
+               style="
+                    width:100%;
+                    padding:14px;
+                    border:1px solid #ccc;
+                    border-radius:10px;
+                    text-align:center;
+                    font-size:22px;
+                    letter-spacing:10px;
+                    outline:none;
+                    margin-bottom:10px;
+               "
+               required>
+
+        <button type="submit"
+                style="
+                    width:100%;
+                    padding:12px;
+                    background:#007bff;
+                    color:#fff;
+                    border:none;
+                    border-radius:8px;
+                    font-size:16px;
+                    cursor:pointer;
+                ">
+            Verify OTP
+        </button>
+    </form>
+
+    <!-- TIMER -->
+    <p id="timer" style="margin-top:12px;color:red;font-weight:500;"></p>
+
+    <!-- RESEND -->
+    <form method="POST" action="{% url 'resend_otp' %}">
+        {% csrf_token %}
+        <button id="resendBtn"
+                type="submit"
+                disabled
+                style="
+                    margin-top:10px;
+                    width:100%;
+                    padding:10px;
+                    border:none;
+                    border-radius:8px;
+                    background:#ccc;
+                    color:#fff;
+                    cursor:not-allowed;
+                ">
+            Resend OTP
+        </button>
+    </form>
+
+</div>
+
+<script>
+/* ================= TIMER ================= */
+let timeLeft = 180;
+let timerText = document.getElementById("timer");
+let resendBtn = document.getElementById("resendBtn");
+
+let timer = setInterval(() => {
+    if (timeLeft <= 0) {
+        clearInterval(timer);
+        timerText.innerText = "OTP expired";
+
+        resendBtn.disabled = false;
+        resendBtn.style.background = "#28a745";
+        resendBtn.style.cursor = "pointer";
+    } else {
+        timerText.innerText = "Expires in " + timeLeft + " seconds";
+    }
+    timeLeft--;
+}, 1000);
+
+/* ================= AUTO FOCUS ================= */
+document.getElementById("otpInput").focus();
+
+/* ================= AUTO SUBMIT WHEN 6 DIGITS ================= */
+document.getElementById("otpInput").addEventListener("input", function () {
+    if (this.value.length === 6) {
+        document.getElementById("otpForm").submit();
+    }
+});
+</script>
+
+{% endblock %}

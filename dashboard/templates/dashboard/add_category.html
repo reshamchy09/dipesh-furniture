@@ -1,0 +1,436 @@
+{% extends 'dashboard/base.html' %}
+
+{% block page_title %}➕ Add Category{% endblock %}
+
+{% block extra_css %}
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px; height: 36px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 16px;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+        background: var(--surface);
+        color: #fff;
+        border-color: rgba(255,255,255,0.12);
+    }
+
+    .page-header-text .page-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-family: 'Space Mono', monospace;
+        margin-bottom: 3px;
+    }
+
+    .page-header-text h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    /* Form Layout */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-grid .span-2 { grid-column: span 2; }
+
+    @media (max-width: 680px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .span-2 { grid-column: span 1; }
+    }
+
+    /* Form Card */
+    .form-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 32px;
+        animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    /* Field */
+    .field-group { display: flex; flex-direction: column; gap: 7px; }
+
+    .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-family: 'Space Mono', monospace;
+    }
+
+    .field-label .req { color: var(--accent3); margin-left: 2px; }
+
+    .field-input,
+    .field-textarea {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        font-size: 14px;
+        font-family: 'Sora', sans-serif;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder { color: var(--muted); }
+
+    .field-input:focus,
+    .field-textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(110,231,183,0.08);
+    }
+
+    .field-textarea {
+        resize: vertical;
+        min-height: 110px;
+        line-height: 1.6;
+    }
+
+    .field-hint {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    /* Slug auto-generate indicator */
+    .slug-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .slug-row .field-input { flex: 1; }
+
+    .slug-auto-btn {
+        padding: 11px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--muted);
+        font-size: 12px;
+        font-family: 'Space Mono', monospace;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    .slug-auto-btn:hover {
+        background: var(--surface2);
+        color: var(--accent);
+        border-color: rgba(110,231,183,0.2);
+    }
+
+    /* Image Upload */
+    .upload-zone {
+        border: 2px dashed var(--border);
+        border-radius: 10px;
+        padding: 28px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        background: var(--surface2);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+        border-color: var(--accent);
+        background: rgba(110,231,183,0.04);
+    }
+
+    .upload-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .upload-icon { font-size: 30px; margin-bottom: 8px; }
+
+    .upload-text {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 4px;
+    }
+
+    .upload-text b { color: var(--accent); }
+
+    .upload-sub { font-size: 11px; color: var(--muted); }
+
+    /* Preview */
+    .img-preview-wrap {
+        display: none;
+        margin-top: 14px;
+        position: relative;
+        width: fit-content;
+    }
+
+    .img-preview-wrap img {
+        width: 120px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        display: block;
+    }
+
+    .img-preview-wrap .remove-img {
+        position: absolute;
+        top: -8px; right: -8px;
+        width: 22px; height: 22px;
+        background: #f87171;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px;
+        cursor: pointer;
+        color: #fff;
+        border: 2px solid var(--card-bg);
+    }
+
+    /* Divider */
+    .form-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 8px 0;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 8px;
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 28px;
+        background: linear-gradient(135deg, var(--accent), #34d399);
+        color: #0d0f14;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-family: 'Sora', sans-serif;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn-save:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        font-family: 'Sora', sans-serif;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: var(--surface2);
+        color: #fff;
+        border-color: rgba(255,255,255,0.1);
+    }
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <a href="{% url 'category_list' %}" class="back-btn" title="Back to Categories">←</a>
+    <div class="page-header-text">
+        <div class="page-label">Catalog</div>
+        <h2>➕ Add Category</h2>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="form-card">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <!-- Name -->
+            <div class="field-group">
+                <label class="field-label">Name <span class="req">*</span></label>
+                <input
+                    type="text"
+                    name="name"
+                    id="nameInput"
+                    class="field-input"
+                    placeholder="e.g. Trekking Gear"
+                    required
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- Slug -->
+            <div class="field-group">
+                <label class="field-label">Slug <span class="req">*</span></label>
+                <div class="slug-row">
+                    <input
+                        type="text"
+                        name="slug"
+                        id="slugInput"
+                        class="field-input"
+                        placeholder="e.g. trekking-gear"
+                        required
+                        autocomplete="off"
+                    >
+                    <button type="button" class="slug-auto-btn" onclick="autoSlug()">⚡ Auto</button>
+                </div>
+                <div class="field-hint">Used in URLs — lowercase, no spaces</div>
+            </div>
+
+            <!-- Description -->
+            <div class="field-group span-2">
+                <label class="field-label">Description</label>
+                <textarea
+                    name="description"
+                    class="field-textarea"
+                    placeholder="Brief description of this category…"
+                ></textarea>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="field-group span-2">
+                <label class="field-label">Category Image</label>
+                <div class="upload-zone" id="uploadZone">
+                    <input
+                        type="file"
+                        name="image"
+                        id="imageInput"
+                        accept="image/*"
+                        onchange="previewImage(event)"
+                    >
+                    <div class="upload-icon">🖼</div>
+                    <div class="upload-text"><b>Click to upload</b> or drag & drop</div>
+                    <div class="upload-sub">PNG, JPG, WEBP — max 5 MB</div>
+                </div>
+
+                <!-- Preview -->
+                <div class="img-preview-wrap" id="previewWrap">
+                    <img id="previewImg" src="" alt="Preview">
+                    <div class="remove-img" onclick="removeImage()">✕</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-divider" style="margin: 24px 0 20px;"></div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn-save">💾 Save Category</button>
+            <a href="{% url 'category_list' %}" class="btn-cancel">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Auto-generate slug from name
+    function autoSlug() {
+        const name = document.getElementById('nameInput').value;
+        const slug = name
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-');
+        document.getElementById('slugInput').value = slug;
+    }
+
+    // Live slug on name input
+    document.getElementById('nameInput').addEventListener('input', function () {
+        if (document.getElementById('slugInput').dataset.manual !== 'true') {
+            autoSlug();
+        }
+    });
+
+    document.getElementById('slugInput').addEventListener('input', function () {
+        this.dataset.manual = 'true';
+    });
+
+    // Image preview
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('previewWrap').style.display = 'block';
+            document.getElementById('uploadZone').style.borderColor = 'var(--accent)';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeImage() {
+        document.getElementById('imageInput').value = '';
+        document.getElementById('previewWrap').style.display = 'none';
+        document.getElementById('uploadZone').style.borderColor = '';
+    }
+
+    // Drag & drop highlight
+    const zone = document.getElementById('uploadZone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); });
+</script>
+{% endblock %}
